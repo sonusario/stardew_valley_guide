@@ -1,0 +1,16 @@
+{
+  "id": "/stardew_valley_guide/",
+  "name": "Stardew Co-op Planner",
+  "short_name": "Co-op Planner",
+  "description": "A flowchart and progress tracker for one to four players, from the first parsnip to Perfection.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6f3",
+  "theme_color": "#1f3a2b",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
