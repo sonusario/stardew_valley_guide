@@ -4,1114 +4,633 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Stardew Co-op Planner</title>
-<meta name="description" content="A flowchart and progress tracker for one to four players, from the first parsnip to Perfection.">
+<meta name="description" content="One tappable flowchart on a timeline for one to four players, from the first parsnip to Perfection.">
 <meta name="theme-color" content="#1f3a2b">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
-:root {
-  --bg: #f4f6f3; --panel: #ffffff; --ink: #1b2420; --mute: #5d6b64; --line: #d5ddd8;
-  --head: #1f3a2b; --headInk: #eef4ef; --accent: #2f7d4f; --accentInk: #ffffff;
-  --done: #e3f1e7; --locked: #eceeed; --warn: #9a5b00;
-  --town: #b8862b; --farm: #3f8f4e; --skills: #4f6fa8; --people: #b5577a; --coll: #7a6a3e; --island: #23898f;
-  --r: 8px;
-}
 * { box-sizing: border-box; }
-html, body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-button, input, select { font: inherit; color: inherit; }
-button { cursor: pointer; }
-h1, h2, h3 { margin: 0; line-height: 1.25; }
-h2 { font-size: 1.15rem; }
-h3 { font-size: 1rem; }
-a { color: var(--accent); }
-.muted { color: var(--mute); }
-.small { font-size: .85rem; }
-
-header { background: var(--head); color: var(--headInk); padding: 10px 14px calc(0px) 14px; position: sticky; top: 0; z-index: 20; }
-.toprow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
-.toprow h1 { font-size: 1.1rem; font-weight: 650; margin-right: auto; }
-.date { display: flex; align-items: center; gap: 4px; }
-.date select, .date input { background: #2c4d3a; border: 1px solid #47705a; border-radius: 6px; padding: 3px 6px; color: var(--headInk); }
-.date input { width: 3.4em; }
-.date button, .hbtn { background: transparent; border: 1px solid #47705a; border-radius: 6px; color: var(--headInk); padding: 3px 9px; }
-.date button:hover, .hbtn:hover { background: #2c4d3a; }
-.hbtn:disabled { opacity: .45; cursor: default; }
-nav.tabs { display: flex; gap: 2px; margin-top: 8px; overflow-x: auto; scrollbar-width: none; }
-nav.tabs::-webkit-scrollbar { display: none; }
-nav.tabs button { background: transparent; border: 0; color: #b9cdbf; padding: 8px 12px 9px; border-bottom: 3px solid transparent; white-space: nowrap; }
-nav.tabs button[aria-selected="true"] { color: #fff; border-bottom-color: #8fd3a6; font-weight: 600; }
-
-.machine { background: #fff; border-bottom: 1px solid var(--line); padding: 8px 14px; overflow-x: auto; }
-.machine .row { display: flex; align-items: center; gap: 0; min-width: max-content; }
-.st { border: 1px solid var(--line); border-radius: 6px; padding: 4px 9px; font-size: .85rem; background: #fff; white-space: nowrap; }
-.st.past { color: var(--mute); background: var(--done); border-color: #c4dccb; }
-.st.now { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
-.st.off { color: #a3aca7; border-style: dashed; }
-.arrow { display: flex; flex-direction: column; align-items: center; padding: 0 4px; color: var(--mute); font-size: .7rem; min-width: 70px; text-align: center; }
-.arrow::after { content: ""; display: block; width: 100%; height: 1px; background: #a9b6ae; margin-top: 2px; }
-.fork { display: flex; flex-direction: column; gap: 4px; }
-
-main { max-width: 1180px; margin: 0 auto; padding: 16px 14px 60px; }
-.view { display: none; }
-.view.on { display: block; }
-section.block { padding: 14px 0; border-top: 1px solid var(--line); }
-section.block:first-child { border-top: 0; padding-top: 4px; }
-
-.btn { border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 5px 11px; }
-.btn:hover { border-color: #a9b6ae; }
-.btn.pri { background: var(--accent); border-color: var(--accent); color: var(--accentInk); }
-.btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
-.btn:disabled { opacity: .5; cursor: default; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 3px 10px; font-size: .85rem; }
-.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
-.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: -1px; margin-right: 5px; }
-
-/* Next view */
-.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px 26px; }
-.task { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid #e6ebe8; }
-.task:last-child { border-bottom: 0; }
-.task .lane { width: 4px; align-self: stretch; border-radius: 2px; flex: none; }
-.task .body { flex: 1; min-width: 0; }
-.task .t { font-weight: 600; cursor: pointer; }
-.task .t:hover { text-decoration: underline; }
-.task .why { font-size: .85rem; color: var(--mute); }
-.task input[type=checkbox] { width: 18px; height: 18px; margin-top: 2px; flex: none; }
-.season-note { background: #fff; border-left: 4px solid var(--farm); padding: 10px 12px; border-radius: 0 var(--r) var(--r) 0; }
-.fest { display: grid; grid-template-columns: 6.5em 1fr; gap: 2px 10px; font-size: .9rem; }
-.fest .today { font-weight: 700; }
-
-/* Flowchart */
-.flowbar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-bottom: 10px; }
-.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .82rem; color: var(--mute); }
-.legend span { white-space: nowrap; }
-.sw { display: inline-block; width: 18px; height: 11px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; border: 1.5px solid; }
-.flowwrap { overflow: auto; background: #fff; border: 1px solid var(--line); border-radius: var(--r); max-height: calc(100vh - 230px); min-height: 360px; touch-action: pan-x pan-y; }
-svg.flow { display: block; }
-svg.flow .node { cursor: pointer; }
-svg.flow .node:focus { outline: none; }
-svg.flow .node:focus rect.box, svg.flow .node:hover rect.box { stroke-width: 2.5; }
-svg.flow text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-
-/* Sheet (details) */
-.sheet { position: fixed; inset: 0; background: rgba(20, 28, 24, .35); z-index: 50; display: none; }
-.sheet.on { display: block; }
-.sheet .pane { position: absolute; right: 0; top: 0; bottom: 0; width: min(440px, 100%); background: #fff; padding: 18px 18px 40px; overflow-y: auto; box-shadow: -6px 0 24px rgba(0,0,0,.15); }
-.pane .x { float: right; }
-.pane h2 { margin: 4px 0 4px; padding-right: 40px; }
-.pane .meta { font-size: .85rem; color: var(--mute); margin-bottom: 10px; }
-.pane p { margin: 8px 0; }
-.pane .tip { border-left: 3px solid var(--accent); padding: 4px 10px; margin: 10px 0; background: #f3f8f4; }
-.req { list-style: none; padding: 0; margin: 6px 0; }
-.req li { padding: 3px 0; font-size: .9rem; }
-.req li button { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; }
-.opt { border-top: 1px solid var(--line); padding: 10px 0; }
-.opt:first-of-type { border-top: 0; }
-.opt .ohead { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.opt .sugg { font-size: .78rem; color: var(--accent); font-weight: 600; }
-.opt ul { margin: 6px 0 0; padding-left: 18px; font-size: .9rem; }
-.pl-check { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
-.pl-check label { display: flex; gap: 8px; align-items: center; }
-
-/* Decisions */
-.dec { padding: 12px 0; border-top: 1px solid var(--line); }
-.dec:first-child { border-top: 0; }
-.dec .dh { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
-.dec .state { font-size: .85rem; color: var(--mute); }
-.optrow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-
-/* Players */
-.player { padding: 14px 0; border-top: 1px solid var(--line); }
-.player:first-child { border-top: 0; }
-.prow { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.prow input[type=text] { border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; width: 11em; }
-.skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px 22px; margin-top: 10px; }
-.skill { display: grid; grid-template-columns: 5.5em 1fr 2em; gap: 6px; align-items: center; font-size: .9rem; }
-.skill input[type=range] { width: 100%; accent-color: var(--accent); }
-.prof { grid-column: 1 / -1; display: flex; gap: 6px; flex-wrap: wrap; font-size: .82rem; }
-.prof select { border: 1px solid var(--line); border-radius: 6px; padding: 2px 4px; max-width: 100%; }
-.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
-.seg button { border: 0; background: #fff; padding: 4px 12px; border-left: 1px solid var(--line); }
-.seg button:first-child { border-left: 0; }
-.seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
-
-/* Scores */
-.score-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 10px 36px; }
-.line { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 5px 0; border-bottom: 1px solid #e6ebe8; font-size: .92rem; }
-.line label { display: flex; gap: 8px; align-items: center; }
-.line select { border: 1px solid var(--line); border-radius: 6px; padding: 2px 4px; }
-.big { font-size: 1.6rem; font-weight: 700; }
-.candles { display: flex; gap: 6px; margin: 6px 0; }
-.candle { width: 14px; height: 30px; border-radius: 3px 3px 2px 2px; background: #d9ddd9; position: relative; }
-.candle.lit { background: #e9d9a6; }
-.candle.lit::before { content: ""; position: absolute; left: 3px; top: -11px; width: 8px; height: 11px; border-radius: 50% 50% 40% 40%; background: #f0a630; }
-.pct { display: grid; grid-template-columns: 1fr 7em 3.5em; gap: 8px; align-items: center; padding: 4px 0; border-bottom: 1px solid #e6ebe8; font-size: .9rem; }
-.pct input[type=range] { width: 100%; accent-color: var(--accent); }
-.bar { height: 10px; background: #e3e8e5; border-radius: 5px; overflow: hidden; margin: 6px 0; }
-.bar > div { height: 100%; background: var(--accent); }
-
-footer { text-align: center; padding: 10px 0 30px; }
-footer button { background: none; border: 0; color: var(--mute); text-decoration: underline; font-size: .85rem; }
-dialog { border: 1px solid var(--line); border-radius: var(--r); padding: 18px; max-width: min(520px, 94vw); }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #f4f6f3; color: #1b2420; font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+button { font: inherit; color: inherit; cursor: pointer; }
+body { display: flex; flex-direction: column; height: 100dvh; }
+header { background: #1f3a2b; color: #eef4ef; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 7px 10px; }
+header h1 { font-size: 1rem; font-weight: 650; margin: 0 auto 0 0; white-space: nowrap; }
+.grp { display: flex; align-items: center; gap: 4px; }
+.grp .lbl { font-size: .8rem; color: #b9cdbf; margin-right: 2px; }
+header button { background: transparent; border: 1px solid #47705a; border-radius: 6px; padding: 4px 9px; color: #eef4ef; min-width: 32px; }
+header button:hover { background: #2c4d3a; }
+header button[aria-pressed="true"] { background: #eef4ef; color: #1f3a2b; border-color: #eef4ef; font-weight: 650; }
+header button:disabled { opacity: .4; cursor: default; }
+#season { min-width: 8.2em; text-align: center; font-size: .9rem; }
+#wrap { flex: 1; position: relative; min-height: 0; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; cursor: grab; }
+canvas:active { cursor: grabbing; }
+#strip { background: #fff; border-top: 1px solid #d5ddd8; padding: 10px 14px 12px; max-height: 42vh; overflow-y: auto; }
+#strip h2 { font-size: 1.02rem; margin: 0 0 2px; }
+#strip .meta { font-size: .82rem; color: #5d6b64; }
+#strip p { margin: 6px 0; font-size: .92rem; max-width: 70em; }
+.acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; }
+.acts button { border: 1px solid #c9d3cd; background: #fff; border-radius: 6px; padding: 6px 12px; }
+.acts button:hover { border-color: #8fa197; }
+.acts button.pri { background: #2f7d4f; border-color: #2f7d4f; color: #fff; }
+.acts button.on { background: #1b2420; border-color: #1b2420; color: #fff; }
+.acts .who { font-size: .85rem; color: #5d6b64; min-width: 3.2em; }
+.acts .note { font-size: .8rem; color: #2f7d4f; font-weight: 600; }
+.link { background: none; border: 0; padding: 0; color: #2f7d4f; text-decoration: underline; font-size: .85rem; }
+.toast { position: fixed; left: 50%; top: 58px; transform: translateX(-50%); background: #1b2420; color: #fff; padding: 8px 14px; border-radius: 6px; z-index: 30; font-size: .88rem; max-width: 92vw; }
+dialog { border: 1px solid #d5ddd8; border-radius: 8px; padding: 18px; max-width: min(520px, 94vw); }
 dialog::backdrop { background: rgba(20, 28, 24, .35); }
-dialog ul { padding-left: 18px; }
-.upd { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 10px 0; }
-.toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 8px 14px; border-radius: 6px; z-index: 60; font-size: .9rem; display: flex; gap: 10px; align-items: center; }
-.toast button { background: transparent; border: 1px solid #fff6; color: #fff; border-radius: 5px; padding: 2px 8px; }
-.update-bar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--head); color: #fff; padding: 10px 14px; display: flex; gap: 10px; justify-content: center; align-items: center; z-index: 70; }
+dialog h2 { margin: 0 0 8px; font-size: 1.1rem; }
+dialog a { color: #2f7d4f; }
+dialog .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 10px 0; }
+dialog button { border: 1px solid #c9d3cd; background: #fff; border-radius: 6px; padding: 5px 11px; }
+dialog button.pri { background: #2f7d4f; border-color: #2f7d4f; color: #fff; }
+dialog ul { padding-left: 18px; font-size: .88rem; }
+.update-bar { position: fixed; left: 0; right: 0; bottom: 0; background: #1f3a2b; color: #fff; padding: 10px 14px; display: flex; gap: 10px; justify-content: center; align-items: center; z-index: 40; }
+.update-bar button { background: #2f7d4f; border: 0; color: #fff; border-radius: 6px; padding: 5px 11px; }
 @media (max-width: 640px) {
-  main { padding: 12px 10px 60px; }
-  .toprow h1 { font-size: 1rem; width: 100%; }
-  .arrow { min-width: 44px; }
-  .flowwrap { max-height: calc(100vh - 250px); }
+  header h1 { width: 100%; font-size: .95rem; }
+  header { gap: 6px 10px; }
+  #strip { padding: 8px 10px 10px; }
 }
 </style>
 </head>
 <body>
 <header>
-  <div class="toprow">
-    <h1>Stardew Co-op Planner</h1>
-    <div class="date" aria-label="In-game date">
-      <button id="dPrev" title="Previous day" aria-label="Previous day">‹</button>
-      <label class="small">Year <input id="dYear" type="number" min="1" max="99"></label>
-      <select id="dSeason" aria-label="Season"></select>
-      <input id="dDay" type="number" min="1" max="28" aria-label="Day">
-      <button id="dNext" title="Next day" aria-label="Next day">›</button>
-    </div>
-    <button class="hbtn" id="undo" disabled>Undo</button>
-  </div>
-  <nav class="tabs" role="tablist">
-    <button role="tab" data-view="next" aria-selected="true">Next steps</button>
-    <button role="tab" data-view="flow">Flowchart</button>
-    <button role="tab" data-view="decide">Decisions</button>
-    <button role="tab" data-view="players">Players</button>
-    <button role="tab" data-view="scores">Grandpa &amp; Perfection</button>
-  </nav>
+  <h1>Stardew Co-op Planner</h1>
+  <div class="grp" role="group" aria-label="Players"><span class="lbl">Players</span><span id="players"></span></div>
+  <div class="grp" aria-label="Season"><button id="sPrev" aria-label="Previous season">‹</button><span id="season"></span><button id="sNext" aria-label="Next season">›</button></div>
+  <div class="grp"><button id="goldDrop" title="An unplanned purchase took a big bite out of the gold">Gold dropped</button><button id="undo" disabled>Undo</button><button id="fit" title="Back to now">Now</button><button id="aboutBtn">About</button></div>
 </header>
-<div class="machine" id="machine" aria-label="Where the farm is in the story"></div>
-<main>
-  <div class="view on" id="v-next"></div>
-  <div class="view" id="v-flow">
-    <div class="flowbar">
-      <div class="legend" id="legend"></div>
-      <label class="small"><input type="checkbox" id="hideSkipped"> Hide the route you didn't take</label>
-    </div>
-    <div class="flowwrap" id="flowwrap"></div>
-  </div>
-  <div class="view" id="v-decide"></div>
-  <div class="view" id="v-players"></div>
-  <div class="view" id="v-scores"></div>
-  <footer><button id="aboutBtn">About</button></footer>
-</main>
-
-<div class="sheet" id="sheet"><div class="pane" id="pane" role="dialog" aria-modal="true"></div></div>
+<div id="wrap"><canvas id="cv" tabindex="0" aria-label="Flowchart on a timeline. Tap a box to see it and act on it."></canvas></div>
+<div id="strip" aria-live="polite"></div>
 
 <dialog id="about">
   <h2>About</h2>
-  <p>A planning aid for Stardew Valley 1.6 played by one to four people on one farm: a flowchart of the long-term goals, the order they unlock in, the choices along the way, and who is doing what. Fan-made; not affiliated with ConcernedApe.</p>
+  <p>One flowchart for a Stardew Valley 1.6 farm with one to four players. Boxes sit on a timeline: their width is the stretch of game time you'd usually work on them. Tap a box to see it and answer it; the plan follows from your answers, the player count, the season and the gold. Fan-made; not affiliated with ConcernedApe.</p>
   <p><a href="https://github.com/sonusario/stardew_valley_guide">Source on GitHub</a> · <a href="https://sonusario.github.io/">More projects</a></p>
-  <div class="upd"><button class="btn" id="updCheck">Check for update</button><button class="btn" id="updReload">Reload</button><span class="small muted" id="updMsg"></span></div>
-  <h3>Your data</h3>
-  <p class="small muted">Everything stays in this browser. Export a file to move it to another device, or to share the plan with the rest of the farm.</p>
-  <div class="upd"><button class="btn" id="exportBtn">Export</button><button class="btn" id="importBtn">Import</button><button class="btn" id="resetBtn">Start over</button><input type="file" id="importFile" accept="application/json,.json" hidden></div>
-  <h3>Changes</h3>
-  <ul class="small" id="changelog"></ul>
-  <form method="dialog"><button class="btn">Close</button></form>
+  <div class="row"><button id="updCheck">Check for update</button><button id="updReload">Reload</button><span id="updMsg" style="font-size:.85rem;color:#5d6b64"></span></div>
+  <div class="row"><button id="resetBtn">Start over</button></div>
+  <h3 style="font-size:.95rem;margin:12px 0 4px">Changes</h3>
+  <ul id="changelog"></ul>
+  <form method="dialog"><button class="pri">Close</button></form>
 </dialog>
 
 <script>
 (() => {
 'use strict';
-const APP_BUILD = '1.0';
-const KEY = 'sdvcoop.state.v1';
+const APP_BUILD = '2.0';
+const KEY = 'sdvcoop.state.v2';
 const CHANGES = [
-  ['1.0', 'First release: flowchart, route state machine, next steps per player, decisions, Grandpa and Perfection calculators.'],
+  'Rewritten as one tappable flowchart on a timeline. Reacts to players joining or leaving, gold drops and the season.',
+  'First release: flowchart, route state machine, next steps per player, decisions, Grandpa and Perfection calculators.',
 ];
 
-/* ------------------------------------------------------------------ data */
-const SEASONS = ['Spring', 'Summer', 'Fall', 'Winter'];
-const PHASES = ['First week', 'Spring, year 1', 'Summer, year 1', 'Fall, year 1', 'Winter, year 1', 'Year 2', 'Year 3 on', 'Endgame'];
+/* ---------------------------------------------------------------- data */
+const COLS = ['Spring', 'Summer', 'Fall', 'Winter', 'Spring', 'Summer', 'Fall', 'Winter', 'Year 3 on', 'Endgame'];
+const COLY = ['Year 1', 'Year 1', 'Year 1', 'Year 1', 'Year 2', 'Year 2', 'Year 2', 'Year 2', '', ''];
+const SEASON_NAMES = ['Spring, year 1', 'Summer, year 1', 'Fall, year 1', 'Winter, year 1', 'Spring, year 2', 'Summer, year 2', 'Fall, year 2', 'Winter, year 2', 'Year 3 on'];
 const LANES = [
-  { id: 'town', name: 'Town', color: 'var(--town)', hex: '#b8862b' },
-  { id: 'farm', name: 'Farm', color: 'var(--farm)', hex: '#3f8f4e' },
-  { id: 'skills', name: 'Skills & mines', color: 'var(--skills)', hex: '#4f6fa8' },
-  { id: 'people', name: 'People', color: 'var(--people)', hex: '#b5577a' },
-  { id: 'coll', name: 'Collections', color: 'var(--coll)', hex: '#7a6a3e' },
-  { id: 'island', name: 'Ginger Island', color: 'var(--island)', hex: '#23898f' },
+  ['town', 'Town', '#a87a22'], ['farm', 'Farm', '#3f8f4e'], ['mines', 'Mines', '#4f6fa8'],
+  ['people', 'People', '#b5577a'], ['coll', 'Collections', '#7a6a3e'], ['island', 'Island', '#23898f'],
 ];
-const ROLES = [
-  ['farm', 'Farming'], ['mine', 'Mining'], ['combat', 'Combat'], ['fish', 'Fishing'], ['forage', 'Foraging'], ['social', 'Socialising'],
-];
-const SKILLS = [
-  ['farming', 'Farming', [['tiller', 'Tiller', 'Crops worth 10% more'], ['rancher', 'Rancher', 'Animal products worth 20% more']],
-    { tiller: [['artisan', 'Artisan', 'Artisan goods worth 40% more'], ['agriculturist', 'Agriculturist', 'Crops grow 10% faster']],
-      rancher: [['coopmaster', 'Coopmaster', 'Coop animals befriend faster, eggs hatch sooner'], ['shepherd', 'Shepherd', 'Barn animals befriend faster, sheep wool sooner']] }],
-  ['mining', 'Mining', [['miner', 'Miner', '+1 ore per vein'], ['geologist', 'Geologist', 'Gems sometimes come in pairs']],
-    { miner: [['blacksmith', 'Blacksmith', 'Metal bars worth 50% more'], ['prospector', 'Prospector', 'Coal found twice as often']],
-      geologist: [['excavator', 'Excavator', 'Geodes found twice as often'], ['gemologist', 'Gemologist', 'Gems worth 30% more']] }],
-  ['foraging', 'Foraging', [['forester', 'Forester', 'More value from wood'], ['gatherer', 'Gatherer', 'Chance of double forage']],
-    { forester: [['lumberjack', 'Lumberjack', 'Any tree can drop hardwood'], ['tapper', 'Tapper', 'Tapper products are better']],
-      gatherer: [['botanist', 'Botanist', 'Forage is always iridium quality'], ['tracker', 'Tracker', 'Arrows point to forage on screen']] }],
-  ['fishing', 'Fishing', [['fisher', 'Fisher', 'Fish worth 25% more'], ['trapper', 'Trapper', 'Cheaper crab pots']],
-    { fisher: [['angler', 'Angler', 'Fish worth 50% more'], ['pirate', 'Pirate', 'Treasure twice as often']],
-      trapper: [['mariner', 'Mariner', 'Crab pots never catch trash'], ['luremaster', 'Luremaster', 'Crab pots need no bait']] }],
-  ['combat', 'Combat', [['fighter', 'Fighter', '+15% damage, +15 health'], ['scout', 'Scout', '+50% critical chance']],
-    { fighter: [['brute', 'Brute', '+15% damage'], ['defender', 'Defender', '+25 health']],
-      scout: [['acrobat', 'Acrobat', 'Special move cooldowns halved'], ['desperado', 'Desperado', 'Critical hits much stronger']] }],
-];
-const PROF_SUGGEST = { farming: ['tiller', 'artisan'], mining: ['miner', 'blacksmith'], foraging: ['gatherer', 'botanist'], fishing: ['fisher', 'angler'], combat: ['fighter', 'brute'] };
-const COLORS = ['#2f6fd0', '#d0741f', '#2f9d5a', '#c0407a'];
-
-const FESTIVALS = [
-  [0, 13, 13, 'Egg Festival', 'Buy Strawberry seeds and plant them that day.'],
-  [0, 15, 17, 'Desert Festival', 'Needs the bus to the desert.'],
-  [0, 24, 24, 'Flower Dance', 'Ask a villager with 4+ hearts, or another player, to dance.'],
-  [1, 11, 11, 'Luau', 'Add a high-quality item to the soup for a town-wide friendship boost.'],
-  [1, 20, 21, 'Trout Derby', 'Golden tags trade for prizes.'],
-  [1, 28, 28, 'Dance of the Moonlight Jellies', ''],
-  [2, 16, 16, 'Stardew Valley Fair', 'Grange display; a Stardrop costs 2,000 star tokens.'],
-  [2, 27, 27, "Spirit's Eve", 'The maze has a Golden Pumpkin.'],
-  [3, 8, 8, 'Festival of Ice', 'Ice fishing contest.'],
-  [3, 12, 13, 'SquidFest', 'Catch squid for prizes.'],
-  [3, 15, 17, 'Night Market', 'Submarine fishing and the Mermaid show.'],
-  [3, 25, 25, 'Feast of the Winter Star', 'Secret gift exchange.'],
-];
-const SEASON_NOTES = [
-  'Spring crops for the bundle: Parsnip, Green Bean, Cauliflower, Potato. Pierre is closed on Wednesdays. Salmonberries ripen in the wild on Spring 15–18.',
-  'Summer crops for the bundle: Tomato, Hot Pepper, Blueberry, Melon. Rain and storms are the time for the Catfish and summer river fish.',
-  'Fall crops for the bundle: Corn, Eggplant, Pumpkin, Yam. Blackberries ripen on Fall 8–11. Plant early; a missed crop waits a full year.',
-  'Little grows outside. Push the Mines or Skull Cavern, fish, upgrade tools while you are not watering, and dig artifact spots for the museum.',
-];
-
-const N = [];
-const node = (o) => N.push(o);
-// sc: 'team' (one shared check), 'each' (every player), 'auto' (follows its requirements)
-// kind: 'task' | 'decision' | 'milestone'; pre: ids, an inner array means "any of"
-node({ id: 'farm_map', lane: 'farm', ph: 0, sc: 'team', kind: 'decision', t: 'Choose the farm map', roles: ['farm'],
-  info: 'Picked when the host creates the save, so settle it before anyone starts.',
-  options: [
-    ['four', 'Four Corners', ['Made for co-op: four quarters, each with a perk (a pond, forage, a quarry, and a head start on farming).', 'Each player can own a corner.'], ['Less room for one big block of crops.']],
-    ['standard', 'Standard', ['The most open tillable land.', 'Easy to plan sprinkler grids.'], ['No special resources.']],
-    ['meadow', 'Meadowlands', ['Starts with a Coop and two chickens, plus hay grass.', 'Good if someone wants animals early.'], ['Less tillable land.']],
-    ['river', 'Riverland', ['Lots of water for fishing from the farm.'], ['Little room for crops.']],
-    ['forest', 'Forest', ['Forage and hardwood stumps that regrow.'], ['Smaller farming area.']],
-    ['hill', 'Hill-top', ['A quarry that spawns ore and stone.'], ['Split, uneven land.']],
-    ['wild', 'Wilderness', ['Monsters at night for combat XP.'], ['Monsters at night.']],
-    ['beach', 'Beach', ['Supply crates wash up; good fishing.'], ['Much of the sand cannot take sprinklers, so lots of hand watering.']],
-  ] });
-node({ id: 'money', lane: 'farm', ph: 0, sc: 'team', kind: 'decision', mp: true, t: 'Shared or separate money', roles: ['farm'],
-  info: 'Chosen when the save is created. The host can switch later at the Town Ledger in Lewis\'s house; switching to separate splits the current money evenly.',
-  options: [
-    ['shared', 'Shared wallet', ['Simplest for the Vault bundles, Joja projects, buildings and tool upgrades.', 'Everyone benefits from every sale.'], ['Anyone can spend it; agree on big purchases.']],
-    ['separate', 'Separate wallets', ['Each player saves for their own upgrades and house.', 'Money can be sent through the Town Ledger.'], ['Shared costs (Vault bundles, Joja, buildings) need collecting first.']],
-  ] });
-node({ id: 'cabins', lane: 'farm', ph: 0, sc: 'team', mp: true, t: 'A cabin for each player', roles: ['farm'],
-  info: 'Set the number of starting cabins when creating the save, or have Robin build them later for 100g each. One player per cabin. Only the person who lives in a cabin can upgrade it.' });
-node({ id: 'plant', lane: 'farm', ph: 0, sc: 'team', t: 'Clear land and plant', roles: ['farm'],
-  info: 'Day 1: clear a patch, plant the 15 Parsnip Seeds from Lewis, and buy more seeds at Pierre\'s. Ship crops and forage each night for early money.',
-  tip: 'Split the morning: one waters, the others go foraging, fishing or chopping wood. Energy is per player.' });
-node({ id: 'cc_open', lane: 'town', ph: 0, sc: 'team', t: 'Open the Community Center', roles: ['social'], when: [1, 0, 5],
-  info: 'From Spring 5, walk into town from the bus stop between 8am and 1pm to see Lewis at the Community Center. The next day a letter sends you to the Wizard\'s tower; after you visit him you can read the bundles.',
-  tip: 'Bundle progress is shared. Anyone can put items in, so whoever is carrying the item donates it.' });
-node({ id: 'route', lane: 'town', ph: 1, sc: 'team', kind: 'decision', t: 'Choose bundles or Joja', pre: ['cc_open'], roles: ['farm'],
-  info: 'The two routes repair the same things: the Quarry bridge, Minecarts, the Greenhouse, the Glittering Boulder and the Bus. There is no deadline; buying a Joja membership closes the bundle route for good, and any time before that you are on the bundle route.',
-  options: [
-    ['cc', 'Community Center bundles', ['A reward item for most bundles.', 'Worth 3 of Grandpa\'s 21 points (completion plus the ceremony).', 'Touches every activity, which suits a group that splits roles.'], ['Some items are seasonal or need rain; a missed one waits a year.']],
-    ['joja', 'Joja membership', ['Pay instead of collect: 5,000g membership plus 135,000g of projects.', 'Lets the group skip fishing or foraging entirely.'], ['Loses those 3 Grandpa points (4 candles are still reachable).', 'No bundle rewards; JojaMart stays open.']],
-  ] });
-node({ id: 'cc_crafts', lane: 'town', ph: 1, sc: 'team', route: 'cc', t: 'Crafts Room', pre: ['route'], roles: ['forage'],
-  info: 'Spring, Summer, Fall and Winter Foraging, Construction, and Exotic Foraging. Reward: the bridge to the Quarry is repaired.' });
-node({ id: 'cc_boiler', lane: 'town', ph: 2, sc: 'team', route: 'cc', t: 'Boiler Room', pre: ['route'], roles: ['mine', 'combat'],
-  info: 'Blacksmith\'s, Geologist\'s and Adventurer\'s bundles. Reward: Minecarts around the valley.' });
-node({ id: 'cc_fish', lane: 'town', ph: 2, sc: 'team', route: 'cc', t: 'Fish Tank', pre: ['route'], roles: ['fish'],
-  info: 'River, Lake, Ocean, Night, Crab Pot and Specialty fish bundles. Reward: the Glittering Boulder by the mountain lake is removed and Clint offers the Copper Pan.' });
-node({ id: 'cc_vault', lane: 'town', ph: 2, sc: 'team', route: 'cc', t: 'Vault', pre: ['route'], roles: ['farm'],
-  info: 'Four gold bundles: 2,500g, 5,000g, 10,000g and 25,000g (42,500g in all). Reward: Pam drives the bus to the Calico Desert.',
-  tip: 'With separate wallets, the player who pays a bundle pays alone. Pool money through the Town Ledger first.' });
-node({ id: 'cc_pantry', lane: 'town', ph: 3, sc: 'team', route: 'cc', t: 'Pantry', pre: ['route'], roles: ['farm'],
-  info: 'Spring, Summer, Fall and Quality Crops, the Animal bundle and the Artisan bundle. Reward: the Greenhouse on your farm.',
-  tip: 'The Artisan bundle needs fruit-tree fruit and a few artisan goods; plant a couple of fruit trees early.' });
-node({ id: 'cc_bulletin', lane: 'town', ph: 3, sc: 'team', route: 'cc', t: 'Bulletin Board', pre: ['route'], roles: ['social', 'forage'],
-  info: 'Chef\'s, Field Research, Enchanter\'s, Dye and Fodder bundles. Reward: a friendship boost with the villagers.' });
-node({ id: 'cc_done', lane: 'town', ph: 4, sc: 'team', route: 'cc', t: 'Community Center restored', pre: ['cc_crafts', 'cc_pantry', 'cc_fish', 'cc_boiler', 'cc_bulletin', 'cc_vault'], roles: ['social'],
-  info: 'With the last room done, the Junimo ceremony plays the next time you enter town. JojaMart closes soon after.' });
-node({ id: 'joja_member', lane: 'town', ph: 1, sc: 'team', route: 'joja', t: 'Joja membership', pre: ['route'], roles: ['farm'],
-  info: 'Talk to Morris at JojaMart: 5,000g. After this the Community Center becomes Joja\'s project and the bundles are gone.' });
-node({ id: 'joja_bridge', lane: 'town', ph: 1, sc: 'team', route: 'joja', t: 'Joja: Quarry bridge', pre: ['joja_member'], roles: ['farm'],
-  info: 'Pay 25,000g on the Joja Community Development form inside the Community Center.' });
-node({ id: 'joja_minecarts', lane: 'town', ph: 2, sc: 'team', route: 'joja', t: 'Joja: Minecarts', pre: ['joja_member'], roles: ['farm'], info: 'Pay 15,000g on the Joja form.' });
-node({ id: 'joja_panning', lane: 'town', ph: 2, sc: 'team', route: 'joja', t: 'Joja: Glittering Boulder', pre: ['joja_member'], roles: ['farm'], info: 'Pay 20,000g on the Joja form. Unlocks panning.' });
-node({ id: 'joja_bus', lane: 'town', ph: 2, sc: 'team', route: 'joja', t: 'Joja: Bus', pre: ['joja_member'], roles: ['farm'], info: 'Pay 40,000g on the Joja form. Opens the Calico Desert.' });
-node({ id: 'joja_greenhouse', lane: 'town', ph: 3, sc: 'team', route: 'joja', t: 'Joja: Greenhouse', pre: ['joja_member'], roles: ['farm'], info: 'Pay 35,000g on the Joja form.' });
-node({ id: 'joja_done', lane: 'town', ph: 4, sc: 'team', route: 'joja', t: 'Joja projects finished', pre: ['joja_bridge', 'joja_minecarts', 'joja_panning', 'joja_bus', 'joja_greenhouse'], roles: ['farm'],
-  info: 'Morris holds a ceremony and the Community Center becomes a Joja warehouse.' });
-node({ id: 'town_done', lane: 'town', ph: 4, sc: 'auto', kind: 'milestone', t: 'Town restored', pre: [['cc_done', 'joja_done']],
-  info: 'Either route ends here. Willy writes soon after about the boat in the back of his shop.' });
-node({ id: 'cc_missing', lane: 'town', ph: 5, sc: 'team', route: 'cc', t: 'Missing Bundle', pre: ['cc_done'], roles: ['farm', 'fish'],
-  info: 'Once JojaMart has closed, a Missing Bundle appears in the abandoned store. Completing it builds the Movie Theater.' });
-node({ id: 'joja_theater', lane: 'town', ph: 5, sc: 'team', route: 'joja', t: 'Joja: Movie Theater', pre: ['joja_done'], roles: ['farm'],
-  info: 'After every project is done, the Joja form offers the Movie Theater for 500,000g.' });
-
-node({ id: 'coop', lane: 'farm', ph: 1, sc: 'team', t: 'Build a Coop', pre: ['plant'], roles: ['farm'],
-  info: 'Robin: 4,000g, 300 wood, 100 stone. Chickens give eggs for the Animal bundle and mayonnaise.' });
-node({ id: 'tools1', lane: 'farm', ph: 2, sc: 'each', t: 'Copper and steel tools', roles: ['farm', 'mine'],
-  info: 'Clint upgrades one tool at a time for each player, ready in two days. Copper: 2,000g + 5 Copper Bars. Steel: 5,000g + 5 Iron Bars.',
-  tip: 'Hand in the watering can on a rainy day, or before a day you plan to spend in the Mines. Tools are per player, so stagger upgrades so somebody can always water.' });
-node({ id: 'barn', lane: 'farm', ph: 2, sc: 'team', t: 'Build a Barn', pre: ['plant'], roles: ['farm'], info: 'Robin: 6,000g, 350 wood, 150 stone. Cows and goats; milk for the Animal bundle and cheese.' });
-node({ id: 'sprinklers', lane: 'farm', ph: 2, sc: 'team', t: 'Quality Sprinklers', pre: ['plant'], roles: ['farm'],
-  info: 'Learned at Farming 6: an Iron Bar, a Gold Bar and Refined Quartz. Waters the 8 tiles around it every morning.' });
-node({ id: 'house1', lane: 'farm', ph: 2, sc: 'each', t: 'House: kitchen', roles: ['farm'],
-  info: 'Robin: 10,000g + 450 wood. Adds a kitchen for cooking. Each player upgrades their own house or cabin.' });
-node({ id: 'artisan', lane: 'farm', ph: 3, sc: 'team', t: 'Kegs and jars', pre: ['plant'], roles: ['farm'],
-  info: 'Bee Houses at Farming 3, Preserves Jars at Farming 4, Kegs at Farming 8. Artisan goods sell for far more than the raw crop. A Shed (Robin) holds lots of them.' });
-node({ id: 'greenhouse', lane: 'farm', ph: 5, sc: 'team', t: 'Fill the Greenhouse', pre: [['cc_pantry', 'joja_greenhouse']], roles: ['farm'],
-  info: 'Crops grow all year inside. Ancient Fruit or Starfruit into kegs is the classic money maker; fruit trees fit around the edge.' });
-node({ id: 'tools2', lane: 'farm', ph: 5, sc: 'each', t: 'Gold and iridium tools', pre: ['tools1'], roles: ['farm', 'mine'],
-  info: 'Gold: 10,000g + 5 Gold Bars. Iridium: 25,000g + 5 Iridium Bars.' });
-node({ id: 'iridium_spr', lane: 'farm', ph: 5, sc: 'team', t: 'Iridium Sprinklers', pre: ['sprinklers'], roles: ['farm'],
-  info: 'Learned at Farming 9: a Gold Bar, an Iridium Bar and a Battery Pack. Waters the 24 tiles around it.' });
-node({ id: 'house2', lane: 'farm', ph: 5, sc: 'each', t: 'House: nursery', pre: ['house1'], roles: ['farm'],
-  info: 'Robin: 65,000g + 100 Hardwood. Needed for children, and marriage plus this upgrade is one of Grandpa\'s points.' });
-node({ id: 'obelisks', lane: 'farm', ph: 7, sc: 'team', t: 'Four obelisks', pre: ['boat'], roles: ['farm'],
-  info: 'From the Wizard\'s building menu: Earth, Water and Desert Obelisks, plus the Island Obelisk once Ginger Island is open. 1% of Perfection each.' });
-node({ id: 'gold_clock', lane: 'farm', ph: 7, sc: 'team', t: 'Gold Clock', pre: ['town_done'], roles: ['farm'],
-  info: '10,000,000g from the Wizard\'s building menu. Keeps fences from decaying and debris from spawning. 10% of Perfection.' });
-
-node({ id: 'mines40', lane: 'skills', ph: 1, sc: 'team', t: 'Mines: floor 40', roles: ['mine', 'combat'],
-  info: 'Copper on floors 1–39, iron from 40, gold from 80. An elevator stop every 5 floors. Mine progress is shared by the whole farm.' });
-node({ id: 'mines80', lane: 'skills', ph: 2, sc: 'team', t: 'Mines: floor 80', pre: ['mines40'], roles: ['mine', 'combat'], info: 'Frozen floors 40–79 give iron and frozen tears.' });
-node({ id: 'mines120', lane: 'skills', ph: 3, sc: 'team', t: 'Bottom of the Mines', pre: ['mines80'], roles: ['mine', 'combat'],
-  info: 'Floor 100 has a Stardrop chest; floor 120 gives the Skull Key (one of Grandpa\'s points), which opens the Skull Cavern and the desert casino\'s Junimo Kart.' });
-node({ id: 'profs', lane: 'skills', ph: 2, sc: 'each', t: 'Pick professions', gate: p => SKILLS.some(([k]) => (p.skills[k] || 0) >= 5), roles: ['farm', 'mine', 'combat', 'fish', 'forage'],
-  info: 'At level 5 and level 10 of each skill you choose a profession; the level 10 choice depends on the level 5 one. Set them on the Players tab. The Statue of Uncertainty in the sewers lets you change them later for 10,000g.',
-  tip: 'In co-op it pays to spread them: one Artisan for the kegs, one Blacksmith for the bars, one Angler for the fish.' });
-node({ id: 'skull', lane: 'skills', ph: 4, sc: 'team', t: 'Skull Cavern runs', pre: ['mines120', ['cc_vault', 'joja_bus']], roles: ['mine', 'combat'],
-  info: 'In the Calico Desert. The best source of iridium. Go on a lucky day with bombs, staircases and good food.',
-  tip: 'Time does not pause in co-op menus, so eat and craft staircases before you go down.' });
-node({ id: 'skills10', lane: 'skills', ph: 6, sc: 'each', t: 'Every skill at 10', roles: ['farm', 'mine', 'combat', 'fish', 'forage'],
-  auto: p => SKILLS.every(([k]) => (p.skills[k] || 0) >= 10),
-  info: 'Follows each player\'s levels on the Players tab. All five at 10 is 5% of Perfection and two of Grandpa\'s points (30 and 50 total levels).' });
-node({ id: 'mastery', lane: 'skills', ph: 6, sc: 'each', t: 'Mastery Cave', pre: ['skills10'], roles: ['farm', 'mine', 'combat', 'fish', 'forage'],
-  info: 'With all five skills at 10, the Mastery Cave in Cindersap Forest opens. More XP fills mastery points to claim a mastery perk and item for each skill.' });
-node({ id: 'slayer', lane: 'skills', ph: 7, sc: 'team', t: 'Monster eradication goals', pre: ['mines120'], roles: ['combat'],
-  info: 'All 12 goals on the Adventurer\'s Guild board (Slimes, Void Spirits, Bats, and more). 10% of Perfection.' });
-
-node({ id: 'gifts', lane: 'people', ph: 1, sc: 'each', t: 'Meet everyone, start gifting', roles: ['social'],
-  info: 'Two gifts per villager per week; a birthday gift counts eight times. Talking daily helps too.',
-  tip: 'Friendships are per player. Agree who befriends whom so loved gifts aren\'t spread thin, and only one player can marry each villager.' });
-node({ id: 'hearts5', lane: 'people', ph: 3, sc: 'each', t: '8 hearts with 5 villagers', pre: ['gifts'], roles: ['social'], info: 'One of Grandpa\'s points.' });
-node({ id: 'partner', lane: 'people', ph: 4, sc: 'each', kind: 'decision', t: 'Marry, room with Krobus, or stay single', pre: ['gifts'], roles: ['social'],
-  info: 'Each player decides for themselves.',
-  options: [
-    ['villager', 'Marry a villager', ['10 hearts (give a Bouquet at 8), an upgraded house, then a Mermaid\'s Pendant from the Old Mariner (5,000g, beach, rainy days).', 'Spouse helps on the farm and gives a Stardrop later.'], ['Each villager can marry only one player.']],
-    ['player', 'Marry another player', ['A Wedding Ring: recipe 500g from the Traveling Cart, then 5 Iridium Bars and a Prismatic Shard.', 'Each partner gets a Stardrop after the wedding.'], ['Expensive early; needs iridium.']],
-    ['krobus', 'Krobus as roommate', ['10 hearts with Krobus, then the Void Ghost Pendant (200,000g, from Krobus).'], ['Krobus stays home on Fridays.']],
-    ['single', 'Stay single', ['Nothing to manage.'], ['Misses a Stardrop and one of Grandpa\'s points.']],
-  ] });
-node({ id: 'wed', lane: 'people', ph: 5, sc: 'each', t: 'Wedding or move-in', pre: ['partner', 'house1'], roles: ['social'],
-  skipFor: p => p.partner === 'single', info: 'The wedding happens three days after the proposal.' });
-node({ id: 'hearts10', lane: 'people', ph: 5, sc: 'each', t: '8 hearts with 10 villagers', pre: ['hearts5'], roles: ['social'], info: 'Another of Grandpa\'s points.' });
-node({ id: 'kids', lane: 'people', ph: 6, sc: 'each', t: 'Children (optional)', pre: ['wed', 'house2'], roles: ['social'],
-  skipFor: p => p.partner === 'single' || p.partner === 'krobus', info: 'Needs the nursery. Up to two children per house.' });
-node({ id: 'stardrops', lane: 'people', ph: 7, sc: 'each', t: 'All 7 Stardrops', roles: ['social', 'mine', 'fish'],
-  info: 'The Fair (2,000 star tokens), Mines floor 100, Krobus (20,000g), the museum (50 donations), catching every fish, your spouse or roommate, and the Old Master Cannoli in the Secret Woods. 10% of Perfection.' });
-node({ id: 'friends_max', lane: 'people', ph: 7, sc: 'team', t: 'Max hearts with everyone', pre: ['hearts10'], roles: ['social'],
-  info: 'Perfection counts the top of each villager\'s meter: 8 hearts for bachelors and bachelorettes you aren\'t dating, 10 for everyone else. 11% of Perfection.' });
-
-node({ id: 'museum', lane: 'coll', ph: 1, sc: 'team', t: 'Start the museum', roles: ['mine', 'forage'],
-  info: 'Give Gunther artifacts and minerals. The collection is shared; each player claims their own rewards.' });
-node({ id: 'rusty', lane: 'coll', ph: 3, sc: 'team', t: '60 donations: Sewers', pre: ['museum'], roles: ['mine', 'forage'],
-  info: 'Gunther hands over the Rusty Key (one of Grandpa\'s points). The sewers hold Krobus\'s shop and the Statue of Uncertainty.' });
-node({ id: 'museum_all', lane: 'coll', ph: 6, sc: 'team', t: 'Complete the museum', pre: ['rusty'], roles: ['mine', 'forage'], info: 'Every artifact and mineral. One of Grandpa\'s points.' });
-node({ id: 'grandpa', lane: 'coll', ph: 6, sc: 'team', t: 'Grandpa\'s evaluation', when: [3, 0, 1], roles: [],
-  info: 'On the morning of Spring 1, Year 3, Grandpa\'s ghost scores the farm out of 21 points and lights one to four candles. Use the Grandpa tab to see where you stand.' });
-node({ id: 'statue', lane: 'coll', ph: 6, sc: 'team', t: 'Four candles: Statue of Perfection', pre: ['grandpa'], roles: [],
-  info: 'Needs 12 points. If you fall short, place a Diamond on the shrine any time later to be judged again. The statue makes 2–8 Iridium Ore a day.' });
-node({ id: 'fish_all', lane: 'coll', ph: 6, sc: 'team', t: 'Catch every fish', roles: ['fish'],
-  info: 'Includes the five legendary fish, crab pot catches and Night Market fish. Master Angler is one of Grandpa\'s points and 10% of Perfection.' });
-node({ id: 'ship_all', lane: 'coll', ph: 6, sc: 'team', t: 'Ship every crop and forage item', roles: ['farm', 'forage'],
-  info: 'The Items Shipped page of Collections. Full Shipment is one of Grandpa\'s points and 15% of Perfection.' });
-node({ id: 'cook_all', lane: 'coll', ph: 7, sc: 'team', t: 'Cook every recipe', pre: ['house1'], roles: ['social'], info: '10% of Perfection. Recipes come from TV, friends\' mail and shops.' });
-node({ id: 'craft_all', lane: 'coll', ph: 7, sc: 'team', t: 'Craft every item', roles: ['farm', 'mine'], info: '10% of Perfection. The Wedding Ring counts only in co-op.' });
-
-node({ id: 'boat', lane: 'island', ph: 5, sc: 'team', t: 'Repair Willy\'s boat', pre: ['town_done'], roles: ['mine', 'forage'],
-  info: 'In the back room of the Fish Shop: 200 Hardwood, 5 Battery Packs and 5 Iridium Bars. A trip to Ginger Island costs 1,000g.' });
-node({ id: 'island_farm', lane: 'island', ph: 5, sc: 'team', t: 'Island farm and parrots', pre: ['boat'], roles: ['farm', 'forage'],
-  info: 'Pay Golden Walnuts to parrots for the island farmhouse, the farm, bridges and a parrot express.' });
-node({ id: 'volcano', lane: 'island', ph: 6, sc: 'team', t: 'Volcano Dungeon', pre: ['boat'], roles: ['combat', 'mine'],
-  info: 'Ten floors that change every day; Cinder Shards and the Forge for weapon and tool enchantments.' });
-node({ id: 'walnut100', lane: 'island', ph: 6, sc: 'team', t: '100 walnuts: Qi\'s Walnut Room', pre: ['boat'], roles: ['forage', 'fish', 'combat'],
-  info: 'Golden Walnuts are shared by the farm. 100 opens Qi\'s Walnut Room with special orders and Qi Gems.' });
-node({ id: 'walnut130', lane: 'island', ph: 7, sc: 'team', t: 'All 130 Golden Walnuts', pre: ['walnut100'], roles: ['forage', 'fish', 'combat'], info: '5% of Perfection.' });
-node({ id: 'perfection', lane: 'island', ph: 7, sc: 'team', t: '100% Perfection', pre: ['obelisks', 'gold_clock', 'slayer', 'stardrops', 'skills10', 'friends_max', 'fish_all', 'ship_all', 'cook_all', 'craft_all', 'walnut130'], roles: [],
-  info: 'The tracker is in Qi\'s Walnut Room. At 100% the Summit opens for a final scene.' });
-const BY = Object.fromEntries(N.map(n => [n.id, n]));
-const DECISIONS = N.filter(n => n.kind === 'decision');
-
-/* ------------------------------------------------------------------ state */
-const blankPlayer = (i) => ({ id: 'p' + Date.now().toString(36) + i, name: 'Player ' + (i + 1), color: COLORS[i], roles: [], skills: {}, prof: {}, partner: '' });
-const fresh = () => ({
-  v: 1, players: [Object.assign(blankPlayer(0), { name: 'Host' })], date: { y: 1, s: 0, d: 1 },
-  dec: {}, done: {}, assign: {}, grandpa: {}, perf: {}, scoreFor: 0, hideSkipped: true, view: 'next',
-});
-let S;
-try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch (e) { S = fresh(); }
-const history = [];
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
-const commit = (fn, label) => {
-  history.push(JSON.stringify(S));
-  if (history.length > 40) history.shift();
-  fn();
-  save(); render();
-  $('undo').disabled = false;
-  if (label) toast(label, true);
+const PCOL = ['#2f6fd0', '#d0741f', '#2f9d5a', '#c0407a'];
+const PNAME = ['Host', 'P2', 'P3', 'P4'];
+// Who leads each lane, by player count. Town work is everyone's.
+const OWNERS = {
+  1: { farm: [0], mines: [0], people: [0], coll: [0], island: [0] },
+  2: { farm: [0], mines: [1], people: [0, 1], coll: [0], island: [1] },
+  3: { farm: [0], mines: [1], people: [0, 1, 2], coll: [2], island: [2] },
+  4: { farm: [0], mines: [1], people: [0, 1, 2, 3], coll: [2], island: [3] },
 };
 
-/* ------------------------------------------------------------------ logic */
-const $ = id => document.getElementById(id);
+// kind: task | money | choice | mile ; per: each player does it ; s/e: first/last column
+const S_ = [];
+const st = o => S_.push(o);
+// Town
+st({ id: 'cc_open', lane: 'town', s: 0, e: 0, kind: 'task', t: 'Open the Community Center',
+  x: 'From Spring 5, walk into town from the bus stop between 8am and 1pm. Visit the Wizard the next day and you can read the bundles.' });
+st({ id: 'route', lane: 'town', s: 0, e: 0, kind: 'choice', t: 'Bundles or Joja?', pre: ['cc_open'],
+  x: 'Both fix the same things: Quarry bridge, Minecarts, Greenhouse, Glittering Boulder, Bus. No deadline; buying a Joja membership ends the bundle route for good.',
+  opts: [['cc', 'Bundles', 'Rewards for most bundles and 3 of Grandpa\'s points; needs every activity.'], ['joja', 'Joja', '140,000g in all; skip fishing and foraging; loses those 3 points.']],
+  suggest: () => (P() > 1 ? 'cc' : 'cc'), why: () => P() > 1 ? 'Split between players, the bundles fill fast.' : 'Bundles keep Grandpa\'s points and push you to try everything.' });
+st({ id: 'crafts', lane: 'town', s: 0, e: 2, kind: 'task', route: 'cc', t: 'Crafts Room', pre: ['route'], x: 'Seasonal foraging, Construction and Exotic Foraging bundles. Reward: Quarry bridge.' });
+st({ id: 'pantry', lane: 'town', s: 0, e: 2, kind: 'task', route: 'cc', t: 'Pantry', pre: ['route'], seasonal: true,
+  x: 'Spring, Summer, Fall and Quality crops, Animal and Artisan bundles. Reward: the Greenhouse. Crops have to be grown in their season; a missed one waits a year.' });
+st({ id: 'fish', lane: 'town', s: 0, e: 3, kind: 'task', route: 'cc', t: 'Fish Tank', pre: ['route'], x: 'River, Lake, Ocean, Night, Crab Pot and Specialty fish. Reward: the Glittering Boulder is cleared (panning).' });
+st({ id: 'boiler', lane: 'town', s: 1, e: 3, kind: 'task', route: 'cc', t: 'Boiler Room', pre: ['route'], x: 'Blacksmith\'s, Geologist\'s and Adventurer\'s bundles. Reward: Minecarts.' });
+st({ id: 'vault', lane: 'town', s: 1, e: 3, kind: 'money', cost: 42500, route: 'cc', t: 'Vault', pre: ['route'], x: '2,500g, 5,000g, 10,000g and 25,000g bundles. Reward: the bus to the Calico Desert.' });
+st({ id: 'bulletin', lane: 'town', s: 2, e: 3, kind: 'task', route: 'cc', t: 'Bulletin Board', pre: ['route'], x: 'Chef\'s, Field Research, Enchanter\'s, Dye and Fodder bundles. Reward: a friendship boost.' });
+st({ id: 'cc_done', lane: 'town', s: 4, e: 4, kind: 'mile', route: 'cc', t: 'Center restored', pre: ['crafts', 'pantry', 'fish', 'boiler', 'vault', 'bulletin'], x: 'The Junimo ceremony plays next time you enter town. JojaMart closes soon after.' });
+st({ id: 'missing', lane: 'town', s: 5, e: 7, kind: 'task', route: 'cc', t: 'Missing Bundle: theater', pre: ['cc_done'], x: 'A Missing Bundle appears in the closed JojaMart. Finishing it builds the Movie Theater.' });
+st({ id: 'joja', lane: 'town', s: 1, e: 1, kind: 'money', cost: 5000, route: 'joja', t: 'Joja membership', pre: ['route'], x: 'Buy it from Morris. The bundles are gone after this.' });
+st({ id: 'j_bridge', lane: 'town', s: 1, e: 1, kind: 'money', cost: 25000, route: 'joja', t: 'Joja: Quarry bridge', pre: ['joja'], x: 'On the Joja form in the Community Center.' });
+st({ id: 'j_mine', lane: 'town', s: 2, e: 2, kind: 'money', cost: 15000, route: 'joja', t: 'Joja: Minecarts', pre: ['joja'], x: 'On the Joja form.' });
+st({ id: 'j_pan', lane: 'town', s: 2, e: 2, kind: 'money', cost: 20000, route: 'joja', t: 'Joja: Boulder', pre: ['joja'], x: 'On the Joja form. Unlocks panning.' });
+st({ id: 'j_green', lane: 'town', s: 3, e: 3, kind: 'money', cost: 35000, route: 'joja', t: 'Joja: Greenhouse', pre: ['joja'], x: 'On the Joja form.' });
+st({ id: 'j_bus', lane: 'town', s: 3, e: 3, kind: 'money', cost: 40000, route: 'joja', t: 'Joja: Bus', pre: ['joja'], x: 'On the Joja form. Opens the Calico Desert.' });
+st({ id: 'joja_done', lane: 'town', s: 4, e: 4, kind: 'mile', route: 'joja', t: 'Joja finished', pre: ['j_bridge', 'j_mine', 'j_pan', 'j_green', 'j_bus'], x: 'The Community Center becomes a Joja warehouse.' });
+st({ id: 'j_theater', lane: 'town', s: 5, e: 7, kind: 'money', cost: 500000, route: 'joja', t: 'Joja: Movie Theater', pre: ['joja_done'], x: 'Offered on the Joja form once every project is done.' });
+// Farm
+st({ id: 'map', lane: 'farm', s: 0, e: 0, kind: 'choice', t: 'Farm map', x: 'Picked when the host creates the save.',
+  opts: [['four', 'Four Corners', 'A quarter each, each with its own perk.'], ['standard', 'Standard', 'The most open land.'], ['meadow', 'Meadowlands', 'Starts with a Coop and two chickens.'], ['other', 'Another map', 'Riverland, Forest, Hill-top, Wilderness or Beach.']],
+  suggest: () => P() >= 3 ? 'four' : 'standard', why: () => P() >= 3 ? 'Three or four players: a corner each.' : 'The most room to grow.' });
+st({ id: 'wallet', lane: 'farm', s: 0, e: 0, kind: 'choice', mp: true, t: 'One wallet or separate?', x: 'Set when the save is created; the host can switch at the Town Ledger in Lewis\'s house (switching to separate splits the gold evenly).',
+  opts: [['shared', 'Shared', 'Simplest for bundles, buildings and Joja.'], ['separate', 'Separate', 'Each saves for their own; send gold through the Ledger.']],
+  suggest: () => 'shared', why: () => 'Most shared costs are easier from one wallet.' });
+st({ id: 'cabins', lane: 'farm', s: 0, e: 0, kind: 'money', cost: 100, mp: true, t: 'Cabins', x: 'Robin builds one for 100g, or pick starting cabins when creating the save. One player per cabin.' });
+st({ id: 'plant', lane: 'farm', s: 0, e: 0, kind: 'task', t: 'Clear land, plant', x: 'Plant the 15 Parsnip Seeds, buy more at Pierre\'s (closed Wednesdays) and ship every night.' });
+st({ id: 'coop', lane: 'farm', s: 0, e: 1, kind: 'money', cost: 4000, t: 'Coop', pre: ['plant'], x: 'Robin: 4,000g, 300 wood, 100 stone.' });
+st({ id: 'tools1', lane: 'farm', s: 0, e: 3, kind: 'money', cost: 7000, per: true, t: 'Copper + steel tools', x: 'Clint does one tool at a time per player, two days each. Copper 2,000g + 5 Copper Bars; Steel 5,000g + 5 Iron Bars. Upgrade the watering can on a rainy day.' });
+st({ id: 'barn', lane: 'farm', s: 1, e: 2, kind: 'money', cost: 6000, t: 'Barn', pre: ['plant'], x: 'Robin: 6,000g, 350 wood, 150 stone.' });
+st({ id: 'spr', lane: 'farm', s: 1, e: 2, kind: 'task', t: 'Quality Sprinklers', pre: ['plant'], x: 'Farming 6: an Iron Bar, a Gold Bar and Refined Quartz each.' });
+st({ id: 'house1', lane: 'farm', s: 1, e: 3, kind: 'money', cost: 10000, per: true, t: 'House: kitchen', x: 'Robin: 10,000g + 450 wood. Each player upgrades their own house or cabin.' });
+st({ id: 'kegs', lane: 'farm', s: 2, e: 4, kind: 'task', t: 'Kegs and jars', pre: ['plant'], x: 'Jars at Farming 4, Kegs at Farming 8. Artisan goods sell for far more than the crop.' });
+st({ id: 'green', lane: 'farm', s: 4, e: 8, kind: 'task', t: 'Fill the Greenhouse', pre: [['pantry', 'j_green']], x: 'Grows all year. Ancient Fruit or Starfruit into kegs.' });
+st({ id: 'tools2', lane: 'farm', s: 4, e: 7, kind: 'money', cost: 35000, per: true, t: 'Gold + iridium tools', pre: ['tools1'], x: 'Gold 10,000g + 5 Gold Bars; Iridium 25,000g + 5 Iridium Bars.' });
+st({ id: 'house2', lane: 'farm', s: 4, e: 6, kind: 'money', cost: 65000, per: true, t: 'House: nursery', pre: ['house1'], x: 'Robin: 65,000g + 100 Hardwood. Needed for children; with marriage it\'s one of Grandpa\'s points.' });
+st({ id: 'irspr', lane: 'farm', s: 4, e: 6, kind: 'task', t: 'Iridium Sprinklers', pre: ['spr'], x: 'Farming 9: a Gold Bar, an Iridium Bar and a Battery Pack each.' });
+st({ id: 'obelisks', lane: 'farm', s: 8, e: 9, kind: 'money', cost: 3500000, t: 'Four obelisks', pre: ['boat'], x: 'Earth, Water, Desert and Island Obelisks from the Wizard. 4% of Perfection.' });
+st({ id: 'clock', lane: 'farm', s: 8, e: 9, kind: 'money', cost: 10000000, t: 'Gold Clock', pre: ['town_done'], x: '10,000,000g from the Wizard. 10% of Perfection.' });
+// Mines
+st({ id: 'm40', lane: 'mines', s: 0, e: 0, kind: 'task', t: 'Mines floor 40', x: 'Copper above 40, iron to 80, gold below. Mine floors are shared by the farm.' });
+st({ id: 'm80', lane: 'mines', s: 1, e: 1, kind: 'task', t: 'Floor 80', pre: ['m40'], x: 'Iron and frozen tears.' });
+st({ id: 'm120', lane: 'mines', s: 2, e: 3, kind: 'task', t: 'Floor 120: Skull Key', pre: ['m80'], x: 'Floor 100 has a Stardrop. The Skull Key is one of Grandpa\'s points.' });
+st({ id: 'skull', lane: 'mines', s: 3, e: 7, kind: 'task', t: 'Skull Cavern runs', pre: ['m120', ['vault', 'j_bus']], x: 'In the desert. Iridium. Go on a lucky day with bombs, staircases and food; co-op menus don\'t pause time.' });
+st({ id: 'skills', lane: 'mines', s: 4, e: 8, kind: 'task', per: true, t: 'All five skills at 10', x: 'Two of Grandpa\'s points and 5% of Perfection.' });
+st({ id: 'mastery', lane: 'mines', s: 8, e: 8, kind: 'task', per: true, t: 'Mastery Cave', pre: ['skills'], x: 'Opens in Cindersap Forest once all five skills are 10.' });
+st({ id: 'slayer', lane: 'mines', s: 5, e: 9, kind: 'task', t: 'Monster goals', pre: ['m120'], x: 'All 12 Adventurer\'s Guild goals. 10% of Perfection.' });
+// People
+st({ id: 'gifts', lane: 'people', s: 0, e: 3, kind: 'task', per: true, t: 'Meet everyone, gift', x: 'Two gifts a week each; birthdays count eight times. Friendships are per player, so split who befriends whom.' });
+st({ id: 'h5', lane: 'people', s: 1, e: 4, kind: 'task', per: true, t: '8 hearts with 5', pre: ['gifts'], x: 'One of Grandpa\'s points.' });
+st({ id: 'partner', lane: 'people', s: 3, e: 5, kind: 'choice', per: true, t: 'Marry, Krobus or single?', pre: ['gifts'],
+  x: 'Each villager marries one player at most.',
+  opts: [['villager', 'Villager', 'Mermaid\'s Pendant (5,000g, Old Mariner, rainy beach) at 10 hearts with an upgraded house.'], ['player', 'Another player', 'Wedding Ring: 5 Iridium Bars and a Prismatic Shard.'], ['krobus', 'Krobus', 'Void Ghost Pendant, 200,000g, at 10 hearts.'], ['single', 'Single', 'Misses a Stardrop and a Grandpa point.']],
+  suggest: () => 'villager', why: () => 'The easiest Stardrop and Grandpa point.' });
+st({ id: 'wed', lane: 'people', s: 4, e: 6, kind: 'task', per: true, t: 'Wedding or move-in', pre: ['partner', 'house1'], skipIf: c => c === 'single', x: 'Three days after the proposal.' });
+st({ id: 'h10', lane: 'people', s: 4, e: 7, kind: 'task', per: true, t: '8 hearts with 10', pre: ['h5'], x: 'Another of Grandpa\'s points.' });
+st({ id: 'kids', lane: 'people', s: 6, e: 8, kind: 'task', per: true, t: 'Children', pre: ['wed', 'house2'], skipIf: c => c === 'single' || c === 'krobus', x: 'Optional. Needs the nursery.' });
+st({ id: 'drops', lane: 'people', s: 5, e: 9, kind: 'task', per: true, t: 'All 7 Stardrops', x: 'Fair, Mines 100, Krobus, museum, every fish, spouse or roommate, Secret Woods. 10% of Perfection.' });
+st({ id: 'friends', lane: 'people', s: 8, e: 9, kind: 'task', t: 'Max hearts with all', pre: ['h10'], x: '8 hearts for undated bachelors and bachelorettes, 10 for everyone else. 11% of Perfection.' });
+// Collections
+st({ id: 'museum', lane: 'coll', s: 0, e: 2, kind: 'task', t: 'Start the museum', x: 'Shared collection; each player claims their own rewards.' });
+st({ id: 'rusty', lane: 'coll', s: 2, e: 4, kind: 'task', t: '60 donations: Sewers', pre: ['museum'], x: 'The Rusty Key, one of Grandpa\'s points.' });
+st({ id: 'fishall', lane: 'coll', s: 2, e: 8, kind: 'task', t: 'Catch every fish', x: 'Master Angler: a Grandpa point and 10% of Perfection.' });
+st({ id: 'shipall', lane: 'coll', s: 2, e: 8, kind: 'task', t: 'Ship every crop and forage item', x: 'Full Shipment: a Grandpa point and 15% of Perfection.' });
+st({ id: 'musall', lane: 'coll', s: 5, e: 8, kind: 'task', t: 'Complete the museum', pre: ['rusty'], x: 'A Grandpa point.' });
+st({ id: 'cook', lane: 'coll', s: 5, e: 9, kind: 'task', t: 'Cook every recipe', pre: ['house1'], x: '10% of Perfection.' });
+st({ id: 'craft', lane: 'coll', s: 5, e: 9, kind: 'task', t: 'Craft every item', x: '10% of Perfection. The Wedding Ring counts only in co-op.' });
+st({ id: 'grandpa', lane: 'coll', s: 8, e: 8, kind: 'choice', t: 'Grandpa: candles?', when: 8,
+  x: 'Spring 1, year 3: 21 points, four candles at 12. Earnings give up to 7, skills 2, the museum, fish, shipping, keys, pet, friendships, marriage and the Community Center the rest.',
+  opts: [['four', 'Four candles', 'The Statue of Perfection: 2–8 Iridium Ore a day.'], ['fewer', 'Fewer', 'Put a Diamond on the shrine any time later to be judged again.']] });
+// Island
+st({ id: 'town_done', lane: 'island', s: 4, e: 4, kind: 'mile', t: 'Town restored', pre: [['cc_done', 'joja_done']], x: 'Either route lands here. Willy writes about his boat.' });
+st({ id: 'boat', lane: 'island', s: 4, e: 5, kind: 'task', t: 'Fix Willy\'s boat', pre: ['town_done'], x: '200 Hardwood, 5 Battery Packs, 5 Iridium Bars. Trips cost 1,000g.' });
+st({ id: 'parrots', lane: 'island', s: 5, e: 7, kind: 'task', t: 'Island farm, parrots', pre: ['boat'], x: 'Golden Walnuts to parrots build the farm, house and bridges.' });
+st({ id: 'volcano', lane: 'island', s: 5, e: 8, kind: 'task', t: 'Volcano + Forge', pre: ['boat'], x: 'Cinder Shards and enchantments.' });
+st({ id: 'w100', lane: 'island', s: 6, e: 8, kind: 'task', t: '100 walnuts: Qi\'s room', pre: ['boat'], x: 'Walnuts are shared. Opens Qi\'s Walnut Room and the Perfection tracker.' });
+st({ id: 'w130', lane: 'island', s: 8, e: 9, kind: 'task', t: 'All 130 walnuts', pre: ['w100'], x: '5% of Perfection.' });
+st({ id: 'perfect', lane: 'island', s: 9, e: 9, kind: 'mile', t: 'Perfection', pre: ['obelisks', 'clock', 'slayer', 'drops', 'skills', 'friends', 'fishall', 'shipall', 'cook', 'craft', 'w130'], x: 'The Summit opens for a final scene.' });
+const BY = Object.fromEntries(S_.map(s => [s.id, s]));
+
+/* ---------------------------------------------------------------- state */
+const fresh = () => ({ v: 2, players: 1, season: 0, done: {}, choice: {}, saving: {}, sel: 'plant' });
+let G;
+try { G = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch (e) { G = fresh(); }
+const hist = [];
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(G)); } catch (e) {} };
+function commit(fn, msg) {
+  hist.push(JSON.stringify(G)); if (hist.length > 60) hist.shift();
+  fn(); save(); layout(); draw(); renderStrip(); renderHeader();
+  if (msg) toast(msg);
+}
+const P = () => G.players;
+const route = () => G.choice.route || '';
+const players = () => [...Array(P()).keys()];
+
+/* ---------------------------------------------------------------- logic */
+const shown = s => !(s.mp && P() < 2) && !(s.route && route() && s.route !== route());
+const pChoice = (s, p) => (G.choice[s.id] || {})[p];
+const partnerOf = p => (G.choice.partner || {})[p];
+function doneP(s, p) {
+  if (s.skipIf && s.skipIf(partnerOf(p))) return true;
+  if (s.kind === 'choice') return !!pChoice(s, p);
+  return !!(G.done[s.id] || {})[p];
+}
+function isDone(s) {
+  if (!shown(s)) return !s.route; // a hidden route's steps never count
+  if (s.kind === 'mile') return reqsMet(s);
+  if (s.per) return players().every(p => doneP(s, p));
+  if (s.kind === 'choice') return !!G.choice[s.id];
+  return G.done[s.id] === true;
+}
+const reqOk = id => { const r = BY[id]; return shown(r) ? isDone(r) : !r.route && true; };
+function reqsMet(s) {
+  return (s.pre || []).every(r => Array.isArray(r) ? r.some(id => shown(BY[id]) && isDone(BY[id])) : reqOk(r));
+}
+function status(s) {
+  if (isDone(s)) return 'done';
+  if (!reqsMet(s) || (s.when != null && G.season < s.when)) return 'locked';
+  if (s.kind === 'money' && G.saving[s.id]) return 'saving';
+  return 'ready';
+}
+const behind = s => status(s) !== 'done' && status(s) !== 'locked' && s.e < G.season && s.e < 8;
+const missedSeason = s => s.seasonal && !isDone(s) && shown(s) && G.season % 4 === 3;
+const owners = s => s.lane === 'town' ? players() : (OWNERS[P()][s.lane] || [0]);
+const fmtG = n => n.toLocaleString('en-US') + 'g';
+
+// The story-level state, worked out from the answers so far.
+function storyState() {
+  if (isDone(BY.perfect)) return 'Perfection';
+  if (isDone(BY.w100)) return 'Perfection hunt';
+  if (isDone(BY.boat)) return 'Island open';
+  if (isDone(BY.town_done)) return 'Town restored';
+  if (route() === 'cc') return 'Restoring: bundles';
+  if (route() === 'joja') return 'Restoring: Joja';
+  if (isDone(BY.cc_open)) return 'Choosing a route';
+  return 'Settling in';
+}
+
+/* ---------------------------------------------------------------- layout */
+const COLW = 196, BH = 30, GAP = 6, LANEPAD = 12, TOP = 46, LEFT = 96;
+let L = null;
+function layout() {
+  const boxes = []; const laneY = {}; const laneH = {};
+  let y = TOP;
+  for (const [lid] of LANES) {
+    laneY[lid] = y;
+    const rows = []; // each row: list of [s,e]
+    for (const s of S_.filter(s => s.lane === lid && shown(s)).sort((a, b) => a.s - b.s)) {
+      let r = 0;
+      while (rows[r] && rows[r].some(([a, b]) => !(s.e < a || s.s > b))) r++;
+      (rows[r] ||= []).push([s.s, s.e]);
+      boxes.push({ s, x: LEFT + s.s * COLW + 6, y: y + LANEPAD + r * (BH + GAP), w: (s.e - s.s + 1) * COLW - 12, h: BH });
+    }
+    laneH[lid] = LANEPAD * 2 + Math.max(1, rows.length) * (BH + GAP) - GAP;
+    y += laneH[lid];
+  }
+  L = { boxes, laneY, laneH, w: LEFT + COLS.length * COLW + 20, h: y + 20, by: Object.fromEntries(boxes.map(b => [b.s.id, b])) };
+}
+
+/* ---------------------------------------------------------------- canvas */
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const V = { x: 0, y: 0, k: 1 };
+let dpr = 1;
+function resize() {
+  dpr = window.devicePixelRatio || 1;
+  const r = cv.getBoundingClientRect();
+  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  draw();
+}
+function fitNow() {
+  const r = cv.getBoundingClientRect();
+  V.k = r.width < 700 ? 0.66 : Math.max(0.82, Math.min(1.1, r.height / L.h));
+  const nowX = LEFT + Math.min(G.season, 8) * COLW;
+  V.x = Math.min(0, -(nowX - COLW * 0.6) * V.k + (r.width < 700 ? 40 : 90));
+  if (G.season === 0) V.x = 0;
+  V.y = 0;
+  clamp(); draw();
+}
+function clamp() {
+  const r = cv.getBoundingClientRect();
+  const minX = Math.min(0, r.width - L.w * V.k - 10), minY = Math.min(0, r.height - L.h * V.k - 10);
+  V.x = Math.max(minX, Math.min(40, V.x)); V.y = Math.max(minY, Math.min(30, V.y));
+}
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+function shape(b) {
+  const { x, y, w, h } = b, k = b.s.kind;
+  ctx.beginPath();
+  if (k === 'choice') { const n = 10; ctx.moveTo(x + n, y); ctx.lineTo(x + w - n, y); ctx.lineTo(x + w, y + h / 2); ctx.lineTo(x + w - n, y + h); ctx.lineTo(x + n, y + h); ctx.lineTo(x, y + h / 2); ctx.closePath(); }
+  else ctx.roundRect(x, y, w, h, k === 'mile' ? h / 2 : 6);
+}
+function fitText(t, max) {
+  if (ctx.measureText(t).width <= max) return t;
+  while (t.length > 1 && ctx.measureText(t + '…').width > max) t = t.slice(0, -1);
+  return t + '…';
+}
+let hatch = null;
+function draw() {
+  if (!L) return;
+  const r = cv.getBoundingClientRect();
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, r.width, r.height);
+  ctx.fillStyle = '#f4f6f3'; ctx.fillRect(0, 0, r.width, r.height);
+  ctx.setTransform(dpr * V.k, 0, 0, dpr * V.k, dpr * V.x, dpr * V.y);
+  // columns
+  for (let c = 0; c < COLS.length; c++) {
+    const x = LEFT + c * COLW;
+    ctx.fillStyle = c === Math.min(G.season, 8) ? '#e4f0e7' : (c % 2 ? '#f9faf9' : '#ffffff');
+    ctx.fillRect(x, 0, COLW, L.h);
+    if (c === 4 || c === 8 || c === 9) { ctx.fillStyle = '#c9d3cd'; ctx.fillRect(x - 1, 0, 2, L.h); }
+  }
+  for (const [lid, , col] of LANES) {
+    ctx.fillStyle = '#dde4e0'; ctx.fillRect(0, L.laneY[lid], L.w, 1);
+    ctx.fillStyle = col; ctx.globalAlpha = 0.06; ctx.fillRect(0, L.laneY[lid], L.w, L.laneH[lid]); ctx.globalAlpha = 1;
+  }
+  // now line
+  const nx = LEFT + Math.min(G.season, 8) * COLW;
+  ctx.strokeStyle = '#2f7d4f'; ctx.lineWidth = 2; ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(nx, TOP - 8); ctx.lineTo(nx, L.h); ctx.stroke();
+  // edges
+  const sel = G.sel && L.by[G.sel] ? G.sel : null;
+  const rel = new Set();
+  if (sel) { rel.add(sel); for (const r of BY[sel].pre || []) [r].flat().forEach(i => rel.add(i)); for (const s of S_) if ((s.pre || []).flat().includes(sel)) rel.add(s.id); }
+  for (const b of L.boxes) {
+    for (const r of b.s.pre || []) for (const id of [r].flat()) {
+      const a = L.by[id]; if (!a) continue;
+      const hot = sel && (id === sel || b.s.id === sel);
+      const ok = isDone(a.s);
+      let x1 = Math.min(a.x + a.w, b.x - 4), y1 = a.y + a.h / 2;
+      const x2 = b.x, y2 = b.y + b.h / 2;
+      if (x1 > x2 - 14) { x1 = Math.min(a.x + a.w - 8, b.x + 16); y1 = a.y < b.y ? a.y + a.h : a.y; }
+      ctx.strokeStyle = hot ? '#1b2420' : ok ? '#8fa197' : '#c4cec8';
+      ctx.lineWidth = hot ? 2 : 1.2;
+      ctx.setLineDash(ok || hot ? [] : [5, 4]);
+      const mx = Math.max(x1 + 18, (x1 + x2) / 2);
+      ctx.beginPath(); ctx.moveTo(x1, y1);
+      if (y1 === a.y + a.h / 2) ctx.bezierCurveTo(mx, y1, mx - 10, y2, x2, y2);
+      else ctx.bezierCurveTo(x1, (y1 + y2) / 2, x1, y2, x2, y2);
+      ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - 7, y2 - 4); ctx.lineTo(x2 - 7, y2 + 4); ctx.fill();
+    }
+  }
+  // boxes
+  if (!hatch) {
+    const h = document.createElement('canvas'); h.width = h.height = 10;
+    const g = h.getContext('2d'); g.strokeStyle = 'rgba(196,140,20,.35)'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, 10); g.lineTo(10, 0); g.stroke();
+    hatch = ctx.createPattern(h, 'repeat');
+  }
+  for (const b of L.boxes) {
+    const s = b.s, stt = status(s), col = LANES.find(l => l[0] === s.lane)[2];
+    const dim = sel && !rel.has(s.id);
+    ctx.globalAlpha = dim ? 0.55 : 1;
+    shape(b);
+    ctx.fillStyle = stt === 'done' ? mix(col, 0.2) : stt === 'locked' ? '#eef0ef' : '#ffffff';
+    ctx.fill();
+    if (stt === 'saving' || missedSeason(s)) { ctx.fillStyle = hatch; ctx.fill(); }
+    ctx.lineWidth = s.id === sel ? 3 : stt === 'ready' || stt === 'saving' ? 2 : 1.2;
+    ctx.strokeStyle = s.id === sel ? '#1b2420' : stt === 'locked' ? '#c4cec8' : col;
+    ctx.stroke();
+    if (behind(s)) { ctx.fillStyle = '#c0582a'; ctx.beginPath(); ctx.moveTo(b.x, b.y + 6); ctx.lineTo(b.x + 7, b.y + b.h / 2); ctx.lineTo(b.x, b.y + b.h - 6); ctx.fill(); }
+    // label
+    ctx.font = `${stt === 'ready' || stt === 'saving' ? 650 : 500} 13px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+    ctx.fillStyle = stt === 'locked' ? '#8a948f' : '#1b2420';
+    ctx.textBaseline = 'middle';
+    let label = s.t;
+    if (s.kind === 'choice' && !s.per && G.choice[s.id]) label = s.t.replace(/\?$/, '') + ': ' + s.opts.find(o => o[0] === G.choice[s.id])[1];
+    if (stt === 'saving') label = 'Saving: ' + s.t;
+    const pipW = s.per ? P() * 12 + 6 : (stt === 'done' ? 22 : 0);
+    // keep the label in view when the box starts off-screen to the left
+    const visLeft = (-V.x + 92) / V.k;
+    const lx = Math.max(b.x + (s.kind === 'choice' ? 14 : 10), Math.min(visLeft, b.x + b.w - pipW - 90));
+    ctx.fillText(fitText(label, b.x + b.w - lx - 10 - pipW), lx, b.y + b.h / 2 + 1);
+    // pips: each player's progress
+    if (s.per) {
+      players().forEach(p => {
+        const cx = b.x + b.w - 12 - (P() - 1 - p) * 12, cy = b.y + b.h / 2;
+        ctx.beginPath(); ctx.arc(cx, cy, 4.3, 0, 7);
+        ctx.fillStyle = doneP(s, p) ? PCOL[p] : '#fff'; ctx.fill();
+        ctx.strokeStyle = PCOL[p]; ctx.lineWidth = 1.5; ctx.stroke();
+      });
+    } else if (stt === 'done') {
+      ctx.strokeStyle = '#2f7d4f'; ctx.lineWidth = 2.2; ctx.beginPath();
+      ctx.moveTo(b.x + b.w - 20, b.y + b.h / 2); ctx.lineTo(b.x + b.w - 15, b.y + b.h / 2 + 5); ctx.lineTo(b.x + b.w - 7, b.y + b.h / 2 - 5); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+  // sticky headers (screen space)
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = 'rgba(255,255,255,.94)'; ctx.fillRect(0, 0, r.width, 32);
+  ctx.fillStyle = '#dde4e0'; ctx.fillRect(0, 32, r.width, 1);
+  ctx.textBaseline = 'middle';
+  for (let c = 0; c < COLS.length; c++) {
+    const x = (LEFT + c * COLW) * V.k + V.x;
+    if (x > r.width || x + COLW * V.k < 0) continue;
+    const now = c === Math.min(G.season, 8);
+    ctx.font = `${now ? 700 : 500} 12px system-ui, -apple-system, sans-serif`;
+    ctx.fillStyle = now ? '#1f5b38' : '#5d6b64';
+    const txt = COLS[c] + (COLY[c] ? ', ' + COLY[c].toLowerCase() : '') + (now ? ' (now)' : '');
+    ctx.fillText(txt, Math.min(Math.max(x + 8, 8), x + COLW * V.k - ctx.measureText(txt).width - 8), 16);
+  }
+  // lane labels
+  for (const [lid, name, col] of LANES) {
+    const y = L.laneY[lid] * V.k + V.y;
+    if (y > r.height || y + L.laneH[lid] * V.k < 32) continue;
+    const ly = Math.max(y + 4, 38);
+    ctx.font = '650 12px system-ui, -apple-system, sans-serif';
+    const own = owners({ lane: lid });
+    const tw = ctx.measureText(name).width + 14 + (P() > 1 ? own.length * 11 + 4 : 0);
+    ctx.fillStyle = 'rgba(255,255,255,.92)'; rr(4, ly, tw, 20, 5); ctx.fill();
+    ctx.fillStyle = col; ctx.fillRect(4, ly, 3, 20);
+    ctx.fillText(name, 12, ly + 10.5);
+    if (P() > 1) own.forEach((p, i) => { ctx.beginPath(); ctx.arc(12 + ctx.measureText(name).width + 9 + i * 11, ly + 10, 4, 0, 7); ctx.fillStyle = PCOL[p]; ctx.fill(); ctx.fillStyle = col; });
+  }
+  // story state, bottom-left
+  const story = storyState();
+  ctx.font = '600 12px system-ui, -apple-system, sans-serif';
+  const sw = ctx.measureText(story).width + 20;
+  ctx.fillStyle = 'rgba(31,58,43,.92)'; rr(8, r.height - 30, sw, 22, 6); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.fillText(story, 18, r.height - 18.5);
+}
+function mix(hex, a) {
+  const n = parseInt(hex.slice(1), 16), R = n >> 16, Gc = (n >> 8) & 255, B = n & 255;
+  const m = v => Math.round(255 - (255 - v) * a);
+  return `rgb(${m(R)},${m(Gc)},${m(B)})`;
+}
+
+/* ---------------------------------------------------------------- input: pan, pinch, tap */
+const ptrs = new Map();
+let gesture = null;
+cv.addEventListener('pointerdown', e => {
+  cv.setPointerCapture(e.pointerId);
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (ptrs.size === 1) gesture = { x0: e.clientX, y0: e.clientY, vx: V.x, vy: V.y, moved: 0 };
+  if (ptrs.size === 2) {
+    const [a, b] = [...ptrs.values()];
+    gesture = { pinch: true, d0: Math.hypot(a.x - b.x, a.y - b.y), k0: V.k, cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2, vx: V.x, vy: V.y, moved: 99 };
+  }
+});
+cv.addEventListener('pointermove', e => {
+  if (!ptrs.has(e.pointerId) || !gesture) return;
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  const rect = cv.getBoundingClientRect();
+  if (gesture.pinch && ptrs.size === 2) {
+    const [a, b] = [...ptrs.values()];
+    const k = Math.max(0.35, Math.min(2, gesture.k0 * Math.hypot(a.x - b.x, a.y - b.y) / gesture.d0));
+    const cx = gesture.cx - rect.left, cy = gesture.cy - rect.top;
+    V.x = cx - (cx - gesture.vx) * k / gesture.k0; V.y = cy - (cy - gesture.vy) * k / gesture.k0; V.k = k;
+  } else if (!gesture.pinch) {
+    const dx = e.clientX - gesture.x0, dy = e.clientY - gesture.y0;
+    gesture.moved = Math.max(gesture.moved, Math.hypot(dx, dy));
+    V.x = gesture.vx + dx; V.y = gesture.vy + dy;
+  }
+  clamp(); draw();
+});
+const endPtr = e => {
+  if (!ptrs.has(e.pointerId)) return;
+  ptrs.delete(e.pointerId);
+  if (gesture && !gesture.pinch && gesture.moved < 7 && e.type === 'pointerup') tap(e.clientX, e.clientY);
+  if (!ptrs.size) gesture = null;
+};
+cv.addEventListener('pointerup', endPtr);
+cv.addEventListener('pointercancel', endPtr);
+cv.addEventListener('wheel', e => {
+  e.preventDefault();
+  const rect = cv.getBoundingClientRect();
+  if (e.ctrlKey || e.metaKey) {
+    const k = Math.max(0.35, Math.min(2, V.k * Math.exp(-e.deltaY * 0.01)));
+    const cx = e.clientX - rect.left, cy = e.clientY - rect.top;
+    V.x = cx - (cx - V.x) * k / V.k; V.y = cy - (cy - V.y) * k / V.k; V.k = k;
+  } else { V.x -= e.shiftKey ? e.deltaY : e.deltaX; V.y -= e.shiftKey ? 0 : e.deltaY; }
+  clamp(); draw();
+}, { passive: false });
+function tap(cx, cy) {
+  const rect = cv.getBoundingClientRect();
+  const wx = (cx - rect.left - V.x) / V.k, wy = (cy - rect.top - V.y) / V.k;
+  const hit = L.boxes.find(b => wx >= b.x && wx <= b.x + b.w && wy >= b.y - 3 && wy <= b.y + b.h + 3);
+  G.sel = hit ? hit.s.id : null; save();
+  draw(); renderStrip();
+}
+// Keyboard: arrows move between boxes, Enter does the main action.
+cv.addEventListener('keydown', e => {
+  const list = L.boxes.slice().sort((a, b) => a.x - b.x || a.y - b.y);
+  let i = list.findIndex(b => b.s.id === G.sel);
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') i = Math.min(list.length - 1, i + 1);
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') i = Math.max(0, i - 1);
+  else return;
+  e.preventDefault(); G.sel = list[i].s.id; reveal(list[i]); draw(); renderStrip();
+});
+function reveal(b) {
+  const r = cv.getBoundingClientRect();
+  const sx = b.x * V.k + V.x, sy = b.y * V.k + V.y;
+  if (sx < 90 || sx + b.w * V.k > r.width) V.x = 100 - b.x * V.k;
+  if (sy < 40 || sy + b.h * V.k > r.height) V.y = r.height / 2 - b.y * V.k;
+  clamp();
+}
+
+/* ---------------------------------------------------------------- strip (the selected box) */
 const el = (tag, attrs, ...kids) => {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs || {})) {
     if (v == null || v === false) continue;
-    if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
-    else if (k === 'class') e.className = v;
-    else if (k === 'style') e.style.cssText = v;
-    else e.setAttribute(k, v === true ? '' : v);
+    if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'class') e.className = v; else e.setAttribute(k, v === true ? '' : v);
   }
   for (const k of kids.flat(Infinity)) if (k != null && k !== false) e.append(k.nodeType ? k : String(k));
   return e;
 };
 const put = (e, ...kids) => e.replaceChildren(...kids.flat(Infinity).filter(k => k != null && k !== false));
-const mp = () => S.players.length > 1;
-const route = () => S.dec.route || '';
-const dateNum = (y, s, d) => (y - 1) * 112 + s * 28 + (d - 1);
-const today = () => dateNum(S.date.y, S.date.s, S.date.d);
-const fmtDate = ([y, s, d]) => `${SEASONS[s]} ${d}, year ${y}`;
-const visible = n => !(n.mp && !mp());
-const skipped = n => !!(n.route && route() && n.route !== route());
-const playerSkip = (n, p) => !!(n.skipFor && n.skipFor(p));
-
-function doneFor(n, p) {
-  if (n.kind === 'decision') return n.sc === 'each' ? !!p.partner : !!S.dec[n.id];
-  if (playerSkip(n, p)) return true;
-  if (n.auto && n.auto(p)) return true;
-  const d = S.done[n.id];
-  return !!(d && typeof d === 'object' && d[p.id]);
+const STXT = { done: 'Done', ready: 'Ready', locked: 'Not yet', saving: 'Saving up' };
+function select(id) {
+  G.sel = id; save();
+  if (L.by[id]) reveal(L.by[id]);
+  draw(); renderStrip();
 }
-function isDone(n) {
-  if (!visible(n)) return true;
-  if (n.kind === 'milestone') return reqsMet(n);
-  if (n.sc === 'each') return S.players.every(p => doneFor(n, p));
-  if (n.kind === 'decision') return !!S.dec[n.id];
-  return S.done[n.id] === true;
-}
-const reqDone = id => { const r = BY[id]; return isDone(r) && !skipped(r); };
-function reqsMet(n) {
-  return (n.pre || []).every(r => Array.isArray(r) ? r.some(reqDone) : (BY[r] && (!visible(BY[r]) || reqDone(r))));
-}
-const dateOk = n => !n.when || today() >= dateNum(...n.when);
-function stateOf(n) {
-  if (skipped(n)) return 'skipped';
-  if (isDone(n)) return 'done';
-  if (!reqsMet(n) || !dateOk(n)) return 'locked';
-  if (n.sc === 'each' && S.players.some(p => doneFor(n, p))) return 'partial';
-  return 'ready';
-}
-const STATE_TEXT = { done: 'Done', ready: 'Ready', partial: 'Some players done', locked: 'Not yet', skipped: 'Other route' };
-
-function curPhase() {
-  const { y, s, d } = S.date;
-  if (y === 1) return s === 0 && d <= 7 ? 0 : s + 1;
-  return y === 2 ? 5 : 6;
-}
-
-// The story-level state machine. Each state is entered by an event.
-const MACHINE = [
-  { id: 'new', t: 'New farm' },
-  { id: 'settle', t: 'Settling in', ev: 'first chores' },
-  { id: 'choose', t: 'Choosing a route', ev: 'Spring 5: Lewis at the Center' },
-  { fork: [{ id: 'cc', t: 'Restoring: bundles' }, { id: 'joja', t: 'Restoring: Joja' }], ev: 'pick a route' },
-  { id: 'restored', t: 'Town restored', ev: 'last bundle or project' },
-  { id: 'island', t: 'Island open', ev: 'boat repaired' },
-  { id: 'hunt', t: 'Perfection hunt', ev: '100 walnuts' },
-  { id: 'perfect', t: 'Perfection', ev: '100%' },
-];
-const MACHINE_ORDER = ['new', 'settle', 'choose', 'route', 'restored', 'island', 'hunt', 'perfect'];
-function machineState() {
-  if (isDone(BY.perfection)) return 'perfect';
-  if (isDone(BY.walnut100)) return 'hunt';
-  if (isDone(BY.boat)) return 'island';
-  if (isDone(BY.town_done)) return 'restored';
-  if (route()) return route();
-  if (isDone(BY.cc_open)) return 'choose';
-  if (Object.keys(S.done).length || Object.keys(S.dec).length) return 'settle';
-  return 'new';
-}
-const MACHINE_FOCUS = { new: 'plant', settle: 'cc_open', choose: 'route', cc: 'cc_done', joja: 'joja_done', restored: 'boat', island: 'walnut100', hunt: 'perfection', perfect: 'perfection' };
-
-// Suggest which option of a decision fits this group.
-function suggest(n) {
-  const roles = new Set(S.players.flatMap(p => p.roles));
-  if (n.id === 'farm_map') return S.players.length >= 3 ? 'four' : 'standard';
-  if (n.id === 'money') return 'shared';
-  if (n.id === 'route') {
-    const anyRoles = roles.size > 0;
-    return anyRoles && !roles.has('fish') && !roles.has('forage') ? 'joja' : 'cc';
+function renderStrip() {
+  const strip = document.getElementById('strip');
+  const s = BY[G.sel];
+  if (!s || !shown(s)) {
+    put(strip, 
+      el('h2', {}, storyState()),
+      el('p', {}, 'Tap a box to see it and answer it. Bold boxes are ready now; the green line is the current season. Drag to move around, pinch or Ctrl+scroll to zoom.'),
+      next().length ? el('div', { class: 'acts' }, el('span', { class: 'who' }, 'Ready:'), next().slice(0, 6).map(n => el('button', { onclick: () => select(n.id) }, n.t))) : null);
+    return;
   }
-  if (n.id === 'partner') return 'villager';
-  return '';
-}
-const suggestWhy = {
-  farm_map: () => S.players.length >= 3 ? 'Three or four players: one corner each.' : 'One or two players: the most room to grow.',
-  money: () => 'Most groups find one wallet easier; switch later if it causes friction.',
-  route: () => {
-    const roles = new Set(S.players.flatMap(p => p.roles));
-    if (roles.size && !roles.has('fish') && !roles.has('forage')) return 'Nobody in the group picked fishing or foraging, which most bundles need.';
-    return S.players.length > 1 ? 'With roles split, bundles fill fast and you keep Grandpa\'s points.' : 'Bundles reward exploring everything and keep Grandpa\'s points.';
-  },
-  partner: () => 'A villager spouse is the easiest Stardrop and Grandpa point.',
-};
-
-/* ------------------------------------------------------------------ actions */
-function setDone(n, p, val) {
-  commit(() => {
-    if (n.sc === 'each') {
-      const d = typeof S.done[n.id] === 'object' && S.done[n.id] ? S.done[n.id] : {};
-      if (val) d[p.id] = true; else delete d[p.id];
-      S.done[n.id] = d;
-    } else if (val) S.done[n.id] = true; else delete S.done[n.id];
-  }, val ? `${n.t}: done` : `${n.t}: undone`);
-}
-function choose(n, opt, p) {
-  commit(() => {
-    if (n.sc === 'each') p.partner = p.partner === opt ? '' : opt;
-    else if (S.dec[n.id] === opt) delete S.dec[n.id]; else S.dec[n.id] = opt;
-  });
-}
-
-/* ------------------------------------------------------------------ render: header */
-function renderDate() {
-  $('dYear').value = S.date.y; $('dSeason').value = S.date.s; $('dDay').value = S.date.d;
-}
-function shiftDay(k) {
-  let t = Math.max(0, today() + k);
-  commit(() => { S.date = { y: Math.floor(t / 112) + 1, s: Math.floor((t % 112) / 28), d: (t % 28) + 1 }; });
-}
-
-function renderMachine() {
-  const cur = machineState();
-  const curIdx = MACHINE_ORDER.indexOf(cur === 'cc' || cur === 'joja' ? 'route' : cur);
-  const row = el('div', { class: 'row' });
-  const pill = (st, idx) => {
-    let cls = 'st';
-    if (st.id === cur) cls += ' now';
-    else if (idx < curIdx) cls += (st.id === 'cc' || st.id === 'joja') && route() && st.id !== route() ? ' off' : ' past';
-    else if ((st.id === 'cc' || st.id === 'joja') && route() && st.id !== route()) cls += ' off';
-    return el('button', { class: cls, title: 'Show in the flowchart', onclick: () => { setView('flow'); focusNode(MACHINE_FOCUS[st.id]); } }, st.t);
+  const stt = status(s);
+  const lane = LANES.find(l => l[0] === s.lane);
+  const when = s.s === s.e ? SEASON_NAMES[s.s] || COLS[s.s] : `${SEASON_NAMES[s.s]} to ${(SEASON_NAMES[s.e] || COLS[s.e]).toLowerCase()}`;
+  const own = owners(s);
+  const meta = [lane[1], when, STXT[stt]];
+  if (P() > 1 && !s.per && s.lane !== 'town') meta.push('Led by ' + own.map(p => PNAME[p]).join(', '));
+  if (s.per && P() > 1) meta.push('Each player');
+  if (s.kind === 'money') meta.push((s.per ? fmtG(s.cost) + ' each' : fmtG(s.cost)));
+  const acts = [];
+  const doneBtn = (p) => {
+    const on = p == null ? G.done[s.id] === true : doneP(s, p);
+    return el('button', { class: on ? 'on' : (stt === 'ready' || stt === 'saving' ? 'pri' : ''), 'aria-pressed': on ? 'true' : 'false',
+      onclick: () => commit(() => {
+        if (p == null) { if (on) delete G.done[s.id]; else { G.done[s.id] = true; delete G.saving[s.id]; } }
+        else { const d = G.done[s.id] = G.done[s.id] || {}; if (on) delete d[p]; else d[p] = true; if (!on && players().every(q => doneP(s, q))) delete G.saving[s.id]; }
+      }) },
+      p == null ? (on ? 'Done' : s.kind === 'money' ? 'Bought it' : 'Mark done') : (on ? `${PNAME[p]}: done` : `${PNAME[p]}: ${s.kind === 'money' ? 'bought' : 'done'}?`));
   };
-  MACHINE.forEach((m, i) => {
-    if (i) row.append(el('div', { class: 'arrow' }, m.ev));
-    const idx = MACHINE_ORDER.indexOf(m.fork ? 'route' : m.id);
-    row.append(m.fork ? el('div', { class: 'fork' }, m.fork.map(f => pill(f, idx))) : pill(m, idx));
-  });
-  put($('machine'), row);
-}
-
-/* ------------------------------------------------------------------ render: next steps */
-function laneColor(n) { return LANES.find(l => l.id === n.lane).color; }
-function readyFor(p) {
-  // What this player could pick up now: their own unfinished each-player items,
-  // and shared items that match their roles (or are assigned to them).
-  return N.filter(n => visible(n) && !skipped(n) && n.kind !== 'milestone' && reqsMet(n) && dateOk(n) && !isDone(n));
-}
-function planNext() {
-  const cp = curPhase();
-  const ready = readyFor();
-  const per = new Map(S.players.map(p => [p.id, []]));
-  const load = new Map(S.players.map(p => [p.id, 0]));
-  const score = (n, p) => {
-    let s = (n.ph - cp) * 10;
-    if (n.ph < cp) s = (n.ph - cp) * 2; // overdue: still near the top
-    if (p.roles.some(r => (n.roles || []).includes(r))) s -= 6;
-    return s;
-  };
-  const sorted = ready.slice().sort((a, b) => a.ph - b.ph);
-  for (const n of sorted) {
-    if (n.kind === 'decision' && n.sc === 'team') continue; // decisions shown separately
-    if (n.ph > cp + 2) continue; // far ahead: leave for later
-    if (n.sc === 'each') {
-      for (const p of S.players) if (!doneFor(n, p) && (!n.gate || n.gate(p))) per.get(p.id).push({ n, p, s: score(n, p) });
-      continue;
+  if (s.kind === 'mile') {
+    acts.push(el('span', { class: 'who' }, stt === 'done' ? 'Reached.' : 'Reached by itself once the boxes before it are done.'));
+  } else if (s.kind === 'choice' && s.per) {
+    for (const p of players()) {
+      const cur = pChoice(s, p);
+      acts.push(el('div', { class: 'acts', style: 'margin-top:4px;width:100%' }, el('span', { class: 'who', style: `color:${PCOL[p]};font-weight:600` }, PNAME[p]),
+        s.opts.map(([id, label]) => el('button', { class: cur === id ? 'on' : '', 'aria-pressed': cur === id ? 'true' : 'false',
+          onclick: () => commit(() => { const c = G.choice[s.id] = G.choice[s.id] || {}; if (cur === id) delete c[p]; else c[p] = id; }) }, label))));
     }
-    const who = S.assign[n.id] && S.players.find(p => p.id === S.assign[n.id]);
-    let pick = who;
-    if (!pick) {
-      pick = S.players.slice().sort((a, b) => (score(n, a) + load.get(a.id) * 3) - (score(n, b) + load.get(b.id) * 3))[0];
-    }
-    load.set(pick.id, load.get(pick.id) + 1);
-    per.get(pick.id).push({ n, p: pick, s: score(n, pick) - (who ? 20 : 0), assigned: !!who });
-  }
-  for (const list of per.values()) list.sort((a, b) => a.s - b.s);
-  return per;
-}
-function taskRow(item) {
-  const { n, p } = item;
-  const isEach = n.sc === 'each';
-  const isDec = n.kind === 'decision';
-  const why = [];
-  if (item.assigned) why.push(`${p.name} is on it`);
-  else if (!isEach && S.players.length > 1 && p.roles.some(r => (n.roles || []).includes(r))) why.push('Fits ' + p.name + '\'s roles');
-  if (isEach && S.players.length > 1) why.push('Everyone does this');
-  if (n.ph < curPhase()) why.push('Usually done by now');
-  const box = isDec ? null : el('input', { type: 'checkbox', 'aria-label': 'Mark done', onchange: e => setDone(n, p, e.target.checked) });
-  return el('div', { class: 'task' },
-    el('span', { class: 'lane', style: `background:${laneColor(n)}` }),
-    box || el('span', { style: 'width:18px;flex:none' }),
-    el('div', { class: 'body' },
-      el('div', { class: 't', tabindex: 0, role: 'button', onclick: () => openNode(n.id), onkeydown: e => { if (e.key === 'Enter') openNode(n.id); } }, n.t),
-      el('div', { class: 'why' }, [isDec ? 'Decision' : null, PHASES[n.ph], ...why].filter(Boolean).join(' · '))));
-}
-function renderNext() {
-  const v = $('v-next');
-  const s = S.date.s, d = S.date.d;
-  const fest = FESTIVALS.filter(f => f[0] === s);
-  const upcoming = fest.map(f => el('div', { class: 'fest-row', style: 'display:contents' },
-    el('span', { class: d >= f[1] && d <= f[2] ? 'today' : (d > f[2] ? 'muted' : '') }, `${SEASONS[s]} ${f[1]}${f[2] !== f[1] ? '–' + f[2] : ''}`),
-    el('span', { class: d > f[2] ? 'muted' : '' }, f[3], f[4] ? el('span', { class: 'muted' }, ' · ' + f[4]) : '')));
-  const per = planNext();
-  const decs = DECISIONS.filter(n => visible(n) && !skipped(n) && reqsMet(n) && !isDone(n));
-  const waits = N.filter(n => visible(n) && !skipped(n) && !isDone(n) && n.when && !dateOk(n) && reqsMet(n));
-  put(v, 
-    el('section', { class: 'block' },
-      el('div', { class: 'season-note' }, el('strong', {}, `${SEASONS[s]} ${d}, year ${S.date.y}. `), SEASON_NOTES[s]),
-      fest.length ? el('div', { style: 'margin-top:10px' }, el('h3', { style: 'margin-bottom:4px' }, `Festivals this ${SEASONS[s].toLowerCase()}`), el('div', { class: 'fest' }, upcoming)) : null,
-      S.date.y === 1 && s === 0 && d < 5 ? el('p', { class: 'small muted' }, 'From Spring 5 you can trigger the Community Center scene by entering town from the bus stop before 1pm.') : null),
-    decs.length ? el('section', { class: 'block' }, el('h2', {}, 'Decide soon'),
-      decs.map(n => el('div', { class: 'task' }, el('span', { class: 'lane', style: `background:${laneColor(n)}` }),
-        el('div', { class: 'body' }, el('div', { class: 't', tabindex: 0, role: 'button', onclick: () => openNode(n.id) }, n.t),
-          el('div', { class: 'why' }, n.sc === 'each'
-            ? 'Still to choose: ' + S.players.filter(p => !p.partner).map(p => p.name).join(', ')
-            : (suggest(n) ? 'Suggested: ' + n.options.find(o => o[0] === suggest(n))[1] : '')))))) : null,
-    el('section', { class: 'block' }, el('h2', { style: 'margin-bottom:8px' }, S.players.length > 1 ? 'Who does what next' : 'Next up'),
-      el('div', { class: 'cols' }, S.players.map(p => {
-        const list = per.get(p.id).filter(i => i.n.kind !== 'decision').slice(0, 7);
-        return el('div', {},
-          el('h3', {}, el('span', { class: 'dot', style: `background:${p.color}` }), p.name,
-            el('span', { class: 'muted small', style: 'font-weight:400' }, p.roles.length ? ' · ' + p.roles.map(r => ROLES.find(x => x[0] === r)[1]).join(', ') : '')),
-          list.length ? list.map(taskRow) : el('p', { class: 'muted' }, 'Nothing ready right now. Check the flowchart for what unlocks next.'));
-      })),
-      S.players.length > 1 && S.players.every(p => !p.roles.length) ? el('p', { class: 'small muted' }, 'Give each player roles on the Players tab and the shared work will be split by them.') : null),
-    waits.length ? el('section', { class: 'block' }, el('h2', {}, 'Waiting on the calendar'),
-      waits.map(n => el('div', { class: 'task' }, el('span', { class: 'lane', style: `background:${laneColor(n)}` }),
-        el('div', { class: 'body' }, el('div', { class: 't', onclick: () => openNode(n.id) }, n.t), el('div', { class: 'why' }, fmtDate(n.when)))))) : null,
-  );
-}
-
-/* ------------------------------------------------------------------ render: flowchart */
-const NW = 176, NH = 44, CW = 206, GAPY = 12, PADX = 14, PADY = 34, LANEHEAD = 26;
-let layout = null;
-function computeLayout() {
-  const show = N.filter(n => visible(n) && !(S.hideSkipped && skipped(n)));
-  const cells = {};
-  for (const n of show) (cells[n.lane + ':' + n.ph] ||= []).push(n);
-  const laneH = {};
-  for (const l of LANES) {
-    let m = 1;
-    for (let p = 0; p < PHASES.length; p++) m = Math.max(m, (cells[l.id + ':' + p] || []).length);
-    laneH[l.id] = LANEHEAD + m * (NH + GAPY) + 4;
-  }
-  const pos = {};
-  let y = PADY;
-  const laneY = {};
-  for (const l of LANES) {
-    laneY[l.id] = y;
-    for (let p = 0; p < PHASES.length; p++) {
-      (cells[l.id + ':' + p] || []).forEach((n, i) => { pos[n.id] = { x: PADX + p * CW + 10, y: y + LANEHEAD + i * (NH + GAPY), n }; });
-    }
-    y += laneH[l.id];
-  }
-  return { pos, laneY, laneH, w: PADX + PHASES.length * CW + 10, h: y + 10, show };
-}
-function wrapText(t, max) {
-  const words = t.split(' '); const lines = [''];
-  for (const w of words) {
-    const cur = lines[lines.length - 1];
-    if ((cur + ' ' + w).trim().length > max && cur) lines.push(w); else lines[lines.length - 1] = (cur + ' ' + w).trim();
-  }
-  return lines.slice(0, 2);
-}
-function renderFlow() {
-  const SVGNS = 'http://www.w3.org/2000/svg';
-  const s = (tag, attrs, ...kids) => { const e = document.createElementNS(SVGNS, tag); for (const [k, v] of Object.entries(attrs || {})) if (v != null) e.setAttribute(k, v); kids.flat(Infinity).forEach(k => k != null && k !== false && e.append(k.nodeType ? k : document.createTextNode(String(k)))); return e; };
-  layout = computeLayout();
-  const { pos, laneY, laneH, w, h } = layout;
-  const svg = s('svg', { class: 'flow', width: w, height: h, viewBox: `0 0 ${w} ${h}`, role: 'img', 'aria-label': 'Flowchart of goals' });
-  const cp = curPhase();
-  // phase columns
-  for (let p = 0; p < PHASES.length; p++) {
-    const x = PADX + p * CW;
-    svg.append(s('rect', { x, y: 0, width: CW, height: h, fill: p === cp ? '#eef6f0' : (p % 2 ? '#fafbfa' : '#fff') }));
-    svg.append(s('text', { x: x + 10, y: 22, 'font-size': 12.5, 'font-weight': p === cp ? 700 : 500, fill: p === cp ? '#1f5b38' : '#5d6b64' }, PHASES[p] + (p === cp ? ' (now)' : '')));
-  }
-  for (const l of LANES) {
-    svg.append(s('line', { x1: 0, x2: w, y1: laneY[l.id], y2: laneY[l.id], stroke: '#d5ddd8' }));
-    svg.append(s('rect', { x: 0, y: laneY[l.id], width: 6, height: laneH[l.id], fill: l.hex }));
-    svg.append(s('text', { x: 16, y: laneY[l.id] + 18, 'font-size': 12.5, 'font-weight': 650, fill: l.hex }, l.name));
-  }
-  // edges
-  const edges = s('g', { fill: 'none' });
-  for (const n of layout.show) {
-    const b = pos[n.id];
-    for (const r of n.pre || []) {
-      for (const id of Array.isArray(r) ? r : [r]) {
-        const a = pos[id]; if (!a) continue;
-        const ok = reqDone(id);
-        let d;
-        if (a.x === b.x) {
-          const x = a.x + NW - 14;
-          d = a.y < b.y ? `M${x},${a.y + NH} C${x + 30},${a.y + NH + 10} ${x + 30},${b.y - 10} ${x},${b.y}` : `M${x},${a.y} C${x + 30},${a.y - 10} ${x + 30},${b.y + NH + 10} ${x},${b.y + NH}`;
-        } else {
-          const x1 = a.x + NW, y1 = a.y + NH / 2, x2 = b.x, y2 = b.y + NH / 2, mx = (x1 + x2) / 2;
-          d = `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`;
-        }
-        edges.append(s('path', { d, stroke: ok ? '#6d7d74' : '#c2ccc6', 'stroke-width': ok ? 1.6 : 1.2, 'stroke-dasharray': Array.isArray(r) ? '2 3' : (ok ? null : '5 4'), 'marker-end': 'url(#ah)' }));
-      }
-    }
-  }
-  svg.append(s('defs', {}, s('marker', { id: 'ah', viewBox: '0 0 8 8', refX: 7, refY: 4, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, s('path', { d: 'M0,0 L8,4 L0,8 z', fill: '#8a978f' }))));
-  svg.append(edges);
-  // nodes
-  for (const n of layout.show) {
-    const { x, y } = pos[n.id];
-    const st = stateOf(n);
-    const lane = LANES.find(l => l.id === n.lane);
-    const fill = st === 'done' ? '#e3f1e7' : st === 'locked' || st === 'skipped' ? '#f1f3f2' : '#fff';
-    const stroke = st === 'locked' || st === 'skipped' ? '#c7cfca' : lane.hex;
-    const g = s('g', { class: 'node', tabindex: 0, role: 'button', 'data-id': n.id, opacity: st === 'skipped' ? 0.45 : 1, 'aria-label': `${n.t}: ${STATE_TEXT[st]}` });
-    const isDec = n.kind === 'decision', isMile = n.kind === 'milestone';
-    g.append(s('rect', { class: 'box', x, y, width: NW, height: NH, rx: isDec ? 18 : isMile ? 3 : 7, fill, stroke, 'stroke-width': st === 'ready' || st === 'partial' ? 2 : 1.3, 'stroke-dasharray': isDec ? '6 3' : null }));
-    const lines = wrapText(n.t, 24);
-    lines.forEach((line, i) => g.append(s('text', { x: x + 10, y: y + (lines.length === 1 ? 19 : 16) + i * 15, 'font-size': 12.5, 'font-weight': st === 'ready' || st === 'partial' ? 650 : 500, fill: st === 'locked' || st === 'skipped' ? '#8a948f' : '#1b2420', 'text-decoration': st === 'skipped' ? 'line-through' : null }, line)));
-    // status line: per-player dots or check
-    const sy = y + NH - 7;
-    if (n.sc === 'each' && !isDec) {
-      S.players.forEach((p, i) => g.append(s('circle', { cx: x + NW - 12 - i * 12, cy: y + 11, r: 4.2, fill: doneFor(n, p) ? p.color : '#fff', stroke: p.color, 'stroke-width': 1.4 })));
-    } else if (n.sc === 'each' && isDec) {
-      S.players.forEach((p, i) => g.append(s('circle', { cx: x + NW - 12 - i * 12, cy: y + 11, r: 4.2, fill: p.partner ? p.color : '#fff', stroke: p.color, 'stroke-width': 1.4 })));
-    } else if (st === 'done') {
-      g.append(s('path', { d: `M${x + NW - 20},${y + 11} l4,4 l8,-8`, stroke: '#2f7d4f', 'stroke-width': 2.2, fill: 'none' }));
-    }
-    const who = S.assign[n.id] && S.players.find(p => p.id === S.assign[n.id]);
-    if (who && st !== 'done' && n.sc !== 'each') g.append(s('circle', { cx: x + NW - 12, cy: y + 11, r: 4.2, fill: who.color }));
-    if (isDec && n.sc === 'team' && S.dec[n.id]) {
-      const o = n.options.find(o => o[0] === S.dec[n.id]);
-      if (o && lines.length === 1) g.append(s('text', { x: x + 10, y: sy + 1, 'font-size': 11, fill: '#5d6b64' }, o[1]));
-    }
-    g.addEventListener('click', () => openNode(n.id));
-    g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openNode(n.id); } });
-    svg.append(g);
-  }
-  put($('flowwrap'), svg);
-  put($('legend'), 
-    el('span', {}, el('span', { class: 'sw', style: 'border-color:#3f8f4e;border-width:2px;background:#fff' }), 'Ready'),
-    el('span', {}, el('span', { class: 'sw', style: 'border-color:#3f8f4e;background:#e3f1e7' }), 'Done'),
-    el('span', {}, el('span', { class: 'sw', style: 'border-color:#c7cfca;background:#f1f3f2' }), 'Not yet'),
-    el('span', {}, el('span', { class: 'sw', style: 'border-color:#3f8f4e;border-style:dashed;border-radius:8px;background:#fff' }), 'Decision'),
-    S.players.length > 1 ? el('span', {}, 'Dots: each player\'s progress') : null);
-  $('hideSkipped').checked = !!S.hideSkipped;
-}
-function focusNode(id) {
-  if (!layout || !layout.pos[id]) return;
-  const wrap = $('flowwrap'), p = layout.pos[id];
-  wrap.scrollTo({ left: Math.max(0, p.x - wrap.clientWidth / 2 + NW / 2), top: Math.max(0, p.y - wrap.clientHeight / 2), behavior: 'smooth' });
-  const g = wrap.querySelector(`[data-id="${id}"]`);
-  if (g) g.focus({ preventScroll: true });
-}
-
-/* ------------------------------------------------------------------ node sheet */
-let openId = null;
-function openNode(id) { openId = id; renderSheet(); $('sheet').classList.add('on'); $('pane').querySelector('.x')?.focus(); }
-function closeSheet() { openId = null; $('sheet').classList.remove('on'); }
-function optionBlock(n, chosen, onPick) {
-  const sug = suggest(n);
-  return n.options.map(([id, label, pros, cons]) => el('div', { class: 'opt' },
-    el('div', { class: 'ohead' },
-      el('button', { class: 'btn' + (chosen === id ? ' on' : ''), 'aria-pressed': chosen === id ? 'true' : 'false', onclick: () => onPick(id) }, label),
-      sug === id ? el('span', { class: 'sugg' }, 'Suggested') : null),
-    el('ul', {}, pros.map(t => el('li', {}, t)), cons.map(t => el('li', { class: 'muted' }, t)))));
-}
-function renderSheet() {
-  if (!openId) return;
-  const n = BY[openId];
-  const st = stateOf(n);
-  const lane = LANES.find(l => l.id === n.lane);
-  const scope = n.kind === 'milestone' ? 'Follows its requirements' : n.sc === 'each' ? (mp() ? 'Each player' : 'You') : (mp() ? 'Shared by the farm' : 'Farm goal');
-  const reqs = (n.pre || []).map(r => {
-    const ids = Array.isArray(r) ? r : [r];
-    return el('li', {}, ids.map((id, i) => [i ? ' or ' : '', el('button', { onclick: () => openNode(id) }, BY[id].t), ' ', el('span', { class: 'muted' }, '(' + STATE_TEXT[stateOf(BY[id])].toLowerCase() + ')')]));
-  });
-  if (n.when) reqs.push(el('li', {}, 'Date: ' + fmtDate(n.when) + ' ', el('span', { class: 'muted' }, dateOk(n) ? '(reached)' : '(not yet)')));
-  const unlocks = N.filter(m => (m.pre || []).flat().includes(n.id) && visible(m));
-  const body = [];
-  if (n.kind === 'decision' && n.sc === 'team') {
-    if (suggestWhy[n.id]) body.push(el('p', { class: 'small muted' }, 'Suggested for this group: ' + suggestWhy[n.id]()));
-    body.push(optionBlock(n, S.dec[n.id], id => choose(n, id)));
-  } else if (n.kind === 'decision') {
-    if (suggestWhy[n.id]) body.push(el('p', { class: 'small muted' }, suggestWhy[n.id]()));
-    for (const p of S.players) {
-      body.push(el('h3', { style: 'margin-top:12px' }, el('span', { class: 'dot', style: `background:${p.color}` }), p.name));
-      body.push(el('div', { class: 'optrow' }, n.options.map(([id, label]) => el('button', { class: 'btn' + (p.partner === id ? ' on' : ''), 'aria-pressed': p.partner === id ? 'true' : 'false', onclick: () => choose(n, id, p) }, label))));
-    }
-    body.push(el('div', { style: 'margin-top:10px' }, optionBlock(n, null, () => {}).map(o => { o.querySelector('.ohead button').disabled = true; return o; })));
-  } else if (n.kind === 'milestone') {
-    body.push(el('p', { class: 'muted small' }, st === 'done' ? 'Reached.' : 'Reached automatically when its requirements are done.'));
-  } else if (n.sc === 'each') {
-    body.push(el('div', { class: 'pl-check' }, S.players.map(p => {
-      const skip = playerSkip(n, p), auto = n.auto && n.auto(p);
-      return el('label', {}, el('input', { type: 'checkbox', checked: doneFor(n, p), disabled: skip || auto, onchange: e => setDone(n, p, e.target.checked) }),
-        el('span', { class: 'dot', style: `background:${p.color}` }), p.name,
-        skip ? el('span', { class: 'muted small' }, ' (not on this path)') : auto ? el('span', { class: 'muted small' }, ' (from skill levels)') : null);
-    })));
+  } else if (s.kind === 'choice') {
+    const cur = G.choice[s.id], sug = s.suggest && s.suggest();
+    acts.push(s.opts.map(([id, label]) => el('button', { class: cur === id ? 'on' : '', 'aria-pressed': cur === id ? 'true' : 'false',
+      onclick: () => commit(() => { if (cur === id) delete G.choice[s.id]; else G.choice[s.id] = id; }, cur === id ? 'Choice cleared' : null) }, label)));
+    if (sug && !cur) acts.push(el('span', { class: 'note' }, 'Suggested: ' + s.opts.find(o => o[0] === sug)[1]));
+  } else if (s.per) {
+    acts.push(players().map(p => doneBtn(p)));
   } else {
-    body.push(el('div', { class: 'upd' },
-      el('button', { class: 'btn' + (st === 'done' ? ' on' : ' pri'), disabled: st === 'skipped', onclick: () => setDone(n, null, st !== 'done') }, st === 'done' ? 'Done (undo)' : 'Mark done'),
-      mp() ? el('label', { class: 'small' }, 'Who\'s on it ',
-        el('select', { onchange: e => commit(() => { if (e.target.value) S.assign[n.id] = e.target.value; else delete S.assign[n.id]; }) },
-          el('option', { value: '' }, 'Anyone'), S.players.map(p => el('option', { value: p.id, selected: S.assign[n.id] === p.id }, p.name)))) : null));
+    acts.push(doneBtn(null));
   }
-  put($('pane'), 
-    el('button', { class: 'btn x', onclick: closeSheet, 'aria-label': 'Close' }, 'Close'),
-    el('h2', {}, n.t),
-    el('div', { class: 'meta' }, el('span', { style: `color:${lane.hex};font-weight:600` }, lane.name), ` · ${PHASES[n.ph]} · ${scope} · ${STATE_TEXT[st]}`),
-    st === 'locked' && !reqsMet(n) ? el('p', { class: 'small', style: 'color:var(--warn)' }, 'Its requirements aren\'t done yet; you can still tick it if the game says otherwise.') : null,
-    el('p', {}, n.info),
-    n.tip ? el('div', { class: 'tip small' }, n.tip) : null,
-    body,
-    reqs.length ? [el('h3', { style: 'margin-top:14px' }, 'Needs'), el('ul', { class: 'req' }, reqs)] : null,
-    unlocks.length ? [el('h3', { style: 'margin-top:10px' }, 'Leads to'), el('ul', { class: 'req' }, unlocks.map(m => el('li', {}, el('button', { onclick: () => openNode(m.id) }, m.t))))] : null,
-    el('p', { style: 'margin-top:14px' }, el('button', { class: 'btn', onclick: () => { closeSheet(); setView('flow'); focusNode(n.id); } }, 'Show in flowchart')),
-  );
+  if (s.kind === 'money' && stt !== 'done') {
+    acts.push(G.saving[s.id]
+      ? el('button', { onclick: () => commit(() => { delete G.saving[s.id]; }) }, 'Have the gold now')
+      : el('button', { onclick: () => commit(() => { G.saving[s.id] = true; }, 'Marked as saving up. Other lanes come first for now.') }, 'Short on gold'));
+  }
+  const optNotes = s.opts ? el('p', { style: 'font-size:.85rem;color:#5d6b64' }, s.opts.map(([, l, n], i) => [i ? ' · ' : '', el('strong', {}, l + ': '), n])) : null;
+  const needs = (s.pre || []).map(r => [r].flat().filter(id => shown(BY[id]))).filter(a => a.length);
+  const warn = [];
+  if (behind(s)) warn.push('Usually done by now.');
+  if (missedSeason(s)) warn.push('No crops grow outside in winter: missing crops wait for spring.');
+  if (stt === 'saving') warn.push('Saving up for this. Mining, fishing and the bundles carry on meanwhile.');
+  if (s.kind === 'choice' && s.why && !G.choice[s.id] && !s.per) warn.push(s.why());
+  put(strip, 
+    el('h2', {}, s.t),
+    el('div', { class: 'meta' }, meta.join(' · ')),
+    el('p', {}, s.x),
+    optNotes,
+    warn.length ? el('p', { style: 'color:#9a5b00;font-size:.88rem' }, warn.join(' ')) : null,
+    el('div', { class: 'acts' }, acts),
+    needs.length && stt === 'locked' ? el('div', { class: 'acts' }, el('span', { class: 'who' }, 'Needs'), needs.map(ids => ids.map((id, i) => [i ? el('span', { class: 'who' }, 'or') : null, el('button', { class: 'link', onclick: () => select(id) }, BY[id].t)]))) : null);
+}
+function next() {
+  return L.boxes.map(b => b.s).filter(s => status(s) === 'ready' && s.kind !== 'mile').sort((a, b) => a.s - b.s || a.e - b.e);
 }
 
-/* ------------------------------------------------------------------ render: decisions */
-function renderDecide() {
-  const v = $('v-decide');
-  const items = DECISIONS.filter(visible).map(n => {
-    const st = stateOf(n);
-    let status;
-    if (n.sc === 'each') status = S.players.map(p => `${p.name}: ${p.partner ? n.options.find(o => o[0] === p.partner)[1] : 'undecided'}`).join(' · ');
-    else status = S.dec[n.id] ? 'Chosen: ' + n.options.find(o => o[0] === S.dec[n.id])[1] : (st === 'locked' ? 'Not yet: ' + (n.pre || []).map(id => BY[id].t).join(', ') : 'Open');
-    return el('div', { class: 'dec' },
-      el('div', { class: 'dh' }, el('h3', {}, n.t), el('span', { class: 'state' }, PHASES[n.ph])),
-      el('div', { class: 'state' }, status),
-      n.sc === 'team' ? el('div', { class: 'optrow' }, n.options.map(([id, label]) => el('button', { class: 'btn' + (S.dec[n.id] === id ? ' on' : ''), 'aria-pressed': S.dec[n.id] === id ? 'true' : 'false', onclick: () => choose(n, id) }, label, suggest(n) === id ? el('span', { class: 'small', style: 'opacity:.75' }, ' (suggested)') : ''))) : null,
-      el('p', { class: 'small', style: 'margin:6px 0 0' }, el('a', { href: '#', onclick: e => { e.preventDefault(); openNode(n.id); } }, 'Pros and cons')));
-  });
-  put(v, 
-    el('section', { class: 'block' }, el('h2', {}, 'Big choices'),
-      el('p', { class: 'muted small' }, 'Choosing changes which parts of the flowchart apply. Pick again to clear a choice.'), items),
-    el('section', { class: 'block' }, el('h2', {}, 'Professions'),
-      el('p', { class: 'muted small' }, 'Set each player\'s picks on the Players tab. Common picks for money: Tiller then Artisan, Miner then Blacksmith, Fisher then Angler, Gatherer then Botanist, Fighter then Brute.'),
-      el('button', { class: 'btn', onclick: () => setView('players') }, 'Go to Players')));
+/* ---------------------------------------------------------------- header */
+function renderHeader() {
+  document.getElementById('players').replaceChildren(...[1, 2, 3, 4].map(n => el('button', { 'aria-pressed': P() === n ? 'true' : 'false', 'aria-label': n + ' players',
+    onclick: () => { if (P() === n) return; const was = P(); commit(() => { G.players = n; }, n > was ? `${n - was === 1 ? 'A player' : 'Players'} joined: new per-player boxes and lane leads.` : 'Player left: their lanes moved to the others.'); } }, n)));
+  document.getElementById('season').textContent = SEASON_NAMES[G.season];
+  document.getElementById('sPrev').disabled = G.season === 0;
+  document.getElementById('sNext').disabled = G.season === 8;
+  document.getElementById('undo').disabled = !hist.length;
 }
-
-/* ------------------------------------------------------------------ render: players */
-const SPLITS = {
-  1: [['farm', 'mine', 'combat', 'fish', 'forage', 'social']],
-  2: [['farm', 'forage', 'social'], ['mine', 'combat', 'fish']],
-  3: [['farm', 'social'], ['mine', 'combat'], ['fish', 'forage']],
-  4: [['farm'], ['mine', 'combat'], ['fish'], ['forage', 'social']],
+document.getElementById('sPrev').onclick = () => commit(() => { G.season = Math.max(0, G.season - 1); });
+document.getElementById('sNext').onclick = () => commit(() => { G.season = Math.min(8, G.season + 1); }, null);
+document.getElementById('goldDrop').onclick = () => {
+  const due = L.boxes.map(b => b.s).filter(s => s.kind === 'money' && status(s) === 'ready' && s.s <= G.season);
+  commit(() => { due.forEach(s => { G.saving[s.id] = true; }); },
+    due.length ? `Saving up for: ${due.map(s => s.t).join(', ')}. Tap one and choose "Have the gold now" when you do.` : 'Nothing was due to buy right now, so the plan is unchanged.');
 };
-function renderPlayers() {
-  const v = $('v-players');
-  const count = S.players.length;
-  const setCount = k => commit(() => {
-    while (S.players.length < k) S.players.push(blankPlayer(S.players.length));
-    while (S.players.length > k) {
-      const gone = S.players.pop();
-      for (const id of Object.keys(S.assign)) if (S.assign[id] === gone.id) delete S.assign[id];
-    }
-    S.scoreFor = Math.min(S.scoreFor, S.players.length - 1);
-  });
-  const players = S.players.map((p, i) => {
-    const upd = (fn) => commit(fn);
-    return el('div', { class: 'player' },
-      el('div', { class: 'prow' },
-        el('span', { class: 'dot', style: `background:${p.color};width:14px;height:14px` }),
-        el('input', { type: 'text', value: p.name, 'aria-label': 'Name', maxlength: 24, onchange: e => upd(() => { p.name = e.target.value.trim() || 'Player ' + (i + 1); }) }),
-        i === 0 && count > 1 ? el('span', { class: 'muted small' }, 'Host') : null,
-        el('input', { type: 'color', value: p.color, 'aria-label': 'Colour', onchange: e => upd(() => { p.color = e.target.value; }) })),
-      el('div', { class: 'small muted', style: 'margin:8px 0 4px' }, count > 1 ? 'Roles (shared work is handed out by these)' : 'Focus'),
-      el('div', { class: 'chips' }, ROLES.map(([id, label]) => el('button', { class: 'chip', 'aria-pressed': p.roles.includes(id) ? 'true' : 'false',
-        onclick: () => upd(() => { p.roles = p.roles.includes(id) ? p.roles.filter(r => r !== id) : [...p.roles, id]; }) }, label))),
-      el('div', { class: 'skills' }, SKILLS.map(([k, label, five, tens]) => {
-        const lv = p.skills[k] || 0;
-        const f = p.prof[k + '5'], t = p.prof[k + '10'];
-        return el('div', { class: 'skill' },
-          el('label', { for: `sk-${p.id}-${k}` }, label),
-          el('input', { type: 'range', id: `sk-${p.id}-${k}`, min: 0, max: 10, value: lv, oninput: e => { e.target.nextSibling.textContent = e.target.value; }, onchange: e => upd(() => { p.skills[k] = +e.target.value; }) }),
-          el('span', {}, lv),
-          lv >= 5 ? el('div', { class: 'prof' },
-            el('select', { 'aria-label': label + ' level 5 profession', onchange: e => upd(() => { p.prof[k + '5'] = e.target.value; if (!e.target.value || !tens[e.target.value].some(o => o[0] === p.prof[k + '10'])) delete p.prof[k + '10']; }) },
-              el('option', { value: '' }, 'Level 5: choose'), five.map(([id, n, d]) => el('option', { value: id, selected: f === id }, `${n}: ${d}${PROF_SUGGEST[k][0] === id ? ' (common pick)' : ''}`))),
-            lv >= 10 && f ? el('select', { 'aria-label': label + ' level 10 profession', onchange: e => upd(() => { p.prof[k + '10'] = e.target.value; }) },
-              el('option', { value: '' }, 'Level 10: choose'), tens[f].map(([id, n, d]) => el('option', { value: id, selected: t === id }, `${n}: ${d}${PROF_SUGGEST[k][1] === id ? ' (common pick)' : ''}`))) : null) : null);
-      })));
-  });
-  put(v, 
-    el('section', { class: 'block' },
-      el('div', { class: 'prow' }, el('h2', {}, 'Players'),
-        el('div', { class: 'seg', role: 'group', 'aria-label': 'Number of players' }, [1, 2, 3, 4].map(k => el('button', { 'aria-pressed': count === k ? 'true' : 'false', onclick: () => setCount(k) }, k))),
-        count > 1 ? el('button', { class: 'btn', onclick: () => commit(() => S.players.forEach((p, i) => { p.roles = SPLITS[count][i].slice(); }), 'Roles split') }, 'Suggest a role split') : null),
-      el('p', { class: 'small muted' }, count > 1
-        ? 'Skills, friendships, tools, houses and Stardrops belong to each player. Bundles, the museum, mine floors and walnuts are shared by the farm. The game allows more than four players on PC; this planner stops at four.'
-        : 'Add players here if friends join; everything you have ticked stays.')),
-    el('section', { class: 'block' }, players));
-}
-
-/* ------------------------------------------------------------------ render: scores */
-const EARN = [[0, 'Under 50,000g', 0], [50000, '50,000g', 1], [100000, '100,000g', 2], [200000, '200,000g', 3], [300000, '300,000g', 4], [500000, '500,000g', 5], [1000000, '1,000,000g or more', 7]];
-const GP = [
-  ['museum_all', 'Complete the museum', 1, () => isDone(BY.museum_all)],
-  ['angler', 'Catch every fish (Master Angler)', 1, () => isDone(BY.fish_all)],
-  ['shipment', 'Ship every item (Full Shipment)', 1, () => isDone(BY.ship_all)],
-  ['married', 'Married, with the kitchen and nursery', 1, p => p.partner && p.partner !== 'single' && doneFor(BY.wed, p) && doneFor(BY.house2, p)],
-  ['h5', '8 hearts with 5 villagers', 1, p => doneFor(BY.hearts5, p)],
-  ['h10', '8 hearts with 10 villagers', 1, p => doneFor(BY.hearts10, p)],
-  ['pet', 'Pet friendship maxed (water bowl and petting)', 1, () => false],
-  ['cc', 'Community Center completed', 1, () => isDone(BY.cc_done) && route() === 'cc'],
-  ['ceremony', 'Attended the Community Center ceremony', 2, () => isDone(BY.cc_done) && route() === 'cc'],
-  ['skull', 'Skull Key', 1, () => isDone(BY.mines120)],
-  ['rusty', 'Rusty Key', 1, () => isDone(BY.rusty)],
-];
-const PERF = [
-  ['ship', 'Crops and forage shipped', 15], ['friends', 'Villagers at max hearts', 11], ['clock', 'Gold Clock', 10, 'bool'],
-  ['slayer', 'Monster eradication goals', 10], ['stardrops', 'Stardrops (of 7)', 10, 7], ['cook', 'Recipes cooked', 10],
-  ['craft', 'Items crafted', 10], ['fish', 'Fish caught', 10], ['skills', 'Skill levels (of 50)', 5, 50], ['walnuts', 'Golden Walnuts (of 130)', 5, 130], ['obelisks', 'Obelisks (of 4)', 4, 4],
-];
-function renderScores() {
-  const v = $('v-scores');
-  const p = S.players[S.scoreFor] || S.players[0];
-  const g = S.grandpa;
-  const skillSum = SKILLS.reduce((a, [k]) => a + (p.skills[k] || 0), 0);
-  let pts = EARN.find(e => e[0] === (g.earn || 0))?.[2] || 0;
-  pts += skillSum >= 30 ? 1 : 0; pts += skillSum >= 50 ? 1 : 0;
-  const lines = GP.map(([id, label, val, auto]) => {
-    const on = id in g ? !!g[id] : !!auto(p);
-    if (on) pts += val;
-    if ((id === 'cc' || id === 'ceremony') && route() === 'joja') return el('div', { class: 'line muted' }, el('span', {}, label), el('span', {}, 'Not on the Joja route'));
-    return el('div', { class: 'line' }, el('label', {}, el('input', { type: 'checkbox', checked: on, onchange: e => commit(() => { g[id] = e.target.checked; }) }), label), el('span', { class: 'muted' }, '+' + val));
-  });
-  const candles = pts >= 12 ? 4 : pts >= 8 ? 3 : pts >= 4 ? 2 : 1;
-  const perf = PERF.map(([id, label, w, kind]) => {
-    const raw = S.perf[id] ?? (id === 'skills' ? skillSum : 0);
-    let frac;
-    if (kind === 'bool') frac = raw ? 1 : 0;
-    else if (typeof kind === 'number') frac = Math.min(1, raw / kind);
-    else frac = Math.min(1, raw / 100);
-    return { id, label, w, kind, raw, got: w * frac };
-  });
-  const total = perf.reduce((a, b) => a + b.got, 0);
-  put(v, el('div', { class: 'score-grid' },
-    el('section', { class: 'block' },
-      el('h2', {}, 'Grandpa\'s evaluation'),
-      el('p', { class: 'small muted' }, 'Spring 1, Year 3. 21 points in all; 12 or more lights all four candles. Ticks start from the flowchart; change any that differ.'),
-      mp() ? el('div', { class: 'line' }, el('span', {}, 'Score for'), el('select', { onchange: e => commit(() => { S.scoreFor = +e.target.value; }) }, S.players.map((q, i) => el('option', { value: i, selected: i === S.scoreFor }, q.name)))) : null,
-      el('div', { class: 'line' }, el('span', {}, 'Total earnings'), el('select', { onchange: e => commit(() => { g.earn = +e.target.value; }) }, EARN.map(([v, l, n]) => el('option', { value: v, selected: (g.earn || 0) === v }, `${l} (+${n})`)))),
-      el('div', { class: 'line' }, el('span', {}, `Skill levels: ${skillSum} of 50`), el('span', { class: 'muted' }, `+${(skillSum >= 30) + (skillSum >= 50)} (from Players)`)),
-      lines,
-      el('div', { style: 'display:flex;gap:16px;align-items:center;margin-top:12px' },
-        el('div', { class: 'candles', 'aria-label': candles + ' candles' }, [1, 2, 3, 4].map(i => el('div', { class: 'candle' + (i <= candles ? ' lit' : '') }))),
-        el('div', {}, el('div', { class: 'big' }, `${pts} of 21`), el('div', { class: 'muted small' }, candles === 4 ? 'Four candles: the Statue of Perfection.' : `${12 - pts} more for four candles.`))),
-      el('p', { class: 'small muted' }, 'Missed it? Put a Diamond on the shrine any time later to be judged again.')),
-    el('section', { class: 'block' },
-      el('h2', {}, 'Perfection'),
-      el('p', { class: 'small muted' }, 'The tracker unlocks with Qi\'s Walnut Room. One tracker covers the whole farm. Fizz also sells waivers worth 1% each for 500,000g.'),
-      el('div', { class: 'big' }, total.toFixed(1) + '%'),
-      el('div', { class: 'bar' }, el('div', { style: `width:${Math.min(100, total)}%` })),
-      perf.map(c => el('div', { class: 'pct' },
-        el('span', {}, c.label, el('span', { class: 'muted small' }, ` · ${c.w}%`)),
-        c.kind === 'bool'
-          ? el('label', { class: 'small' }, el('input', { type: 'checkbox', checked: !!c.raw, onchange: e => commit(() => { S.perf[c.id] = e.target.checked ? 1 : 0; }) }), ' Placed')
-          : el('input', { type: 'range', min: 0, max: typeof c.kind === 'number' ? c.kind : 100, value: c.raw, 'aria-label': c.label,
-              oninput: e => { e.target.parentNode.lastChild.textContent = typeof c.kind === 'number' ? e.target.value : e.target.value + '%'; },
-              onchange: e => commit(() => { S.perf[c.id] = +e.target.value; }) }),
-        el('span', { class: 'small' }, c.kind === 'bool' ? '' : typeof c.kind === 'number' ? c.raw : c.raw + '%'))))));
-}
-
-/* ------------------------------------------------------------------ shell */
-function setView(id) {
-  S.view = id; save();
-  document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.view === id ? 'true' : 'false'));
-  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + id));
-  render();
-}
-function render() {
-  renderDate(); renderMachine();
-  const view = S.view || 'next';
-  if (view === 'next') renderNext();
-  if (view === 'flow') renderFlow();
-  if (view === 'decide') renderDecide();
-  if (view === 'players') renderPlayers();
-  if (view === 'scores') renderScores();
-  if (openId) renderSheet();
-}
-let toastTimer;
-function toast(text, withUndo) {
+document.getElementById('undo').onclick = () => { const p = hist.pop(); if (!p) return; G = JSON.parse(p); save(); layout(); draw(); renderStrip(); renderHeader(); };
+document.getElementById('fit').onclick = () => fitNow();
+document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); document.getElementById('undo').click(); } });
+let tt;
+function toast(t) {
   document.querySelector('.toast')?.remove();
-  const t = el('div', { class: 'toast', role: 'status' }, text, withUndo ? el('button', { onclick: () => { undo(); t.remove(); } }, 'Undo') : null);
-  document.body.append(t);
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.remove(), 3500);
-}
-function undo() {
-  const prev = history.pop();
-  if (!prev) return;
-  const view = S.view;
-  S = JSON.parse(prev); S.view = view;
-  save(); render();
-  $('undo').disabled = !history.length;
+  const d = el('div', { class: 'toast', role: 'status' }, t); document.body.append(d);
+  clearTimeout(tt); tt = setTimeout(() => d.remove(), 3600);
 }
 
-SEASONS.forEach((s, i) => $('dSeason').append(el('option', { value: i }, s)));
-$('dPrev').onclick = () => shiftDay(-1);
-$('dNext').onclick = () => shiftDay(1);
-$('dYear').onchange = e => commit(() => { S.date.y = Math.max(1, Math.min(99, +e.target.value || 1)); });
-$('dSeason').onchange = e => commit(() => { S.date.s = +e.target.value; });
-$('dDay').onchange = e => commit(() => { S.date.d = Math.max(1, Math.min(28, +e.target.value || 1)); });
-$('undo').onclick = undo;
-document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => setView(b.dataset.view));
-$('hideSkipped').onchange = e => commit(() => { S.hideSkipped = e.target.checked; });
-$('sheet').addEventListener('click', e => { if (e.target === $('sheet')) closeSheet(); });
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && openId) closeSheet();
-  if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); undo(); }
-});
-
-// About panel
-put($('changelog'), ...CHANGES.map(([v, t]) => el('li', {}, t)));
-$('aboutBtn').onclick = () => $('about').showModal();
-$('exportBtn').onclick = () => {
-  const data = Object.assign({}, S); delete data.view;
-  const a = el('a', { href: URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' })), download: `stardew-coop-plan-y${S.date.y}-${SEASONS[S.date.s].toLowerCase()}${S.date.d}.json` });
-  document.body.append(a); a.click(); a.remove();
-};
-$('importBtn').onclick = () => $('importFile').click();
-$('importFile').onchange = async e => {
-  const f = e.target.files[0]; if (!f) return;
-  try {
-    const data = JSON.parse(await f.text());
-    if (!data || !Array.isArray(data.players) || !data.players.length) throw new Error('bad');
-    commit(() => { const view = S.view; S = Object.assign(fresh(), data); S.view = view; S.players = S.players.slice(0, 4); }, 'Plan imported');
-    $('about').close();
-  } catch (err) { toast('That file isn\'t a saved plan.'); }
-  e.target.value = '';
-};
-$('resetBtn').onclick = () => { commit(() => { S = fresh(); }, 'Started over'); $('about').close(); };
-
+/* ---------------------------------------------------------------- about + offline */
+document.getElementById('changelog').replaceChildren(...CHANGES.map(t => el('li', {}, t)));
+document.getElementById('aboutBtn').onclick = () => document.getElementById('about').showModal();
+document.getElementById('resetBtn').onclick = () => { commit(() => { G = fresh(); }); document.getElementById('about').close(); fitNow(); };
 function wireUpdateButtons(o) {
   const { check, reload, msg } = o;
-  if (!check || !reload || !msg) return;
   const page = location.href.split('#')[0];
   const web = /^https?:$/.test(location.protocol);
   const sw = web && 'serviceWorker' in navigator && window.isSecureContext;
@@ -1143,41 +662,38 @@ function wireUpdateButtons(o) {
       const r = await reg();
       if (r) {
         await r.update().catch(() => {});
-        const next = r.installing || r.waiting;
-        if (next) await new Promise(done => {
+        const nx = r.installing || r.waiting;
+        if (nx) await new Promise(done => {
           navigator.serviceWorker.addEventListener('controllerchange', done, { once: true });
-          next.addEventListener('statechange', () => { if (next.state === 'activated') done(); });
+          nx.addEventListener('statechange', () => { if (nx.state === 'activated') done(); });
           setTimeout(done, 8000);
         });
       }
-      if (o.cachePrefix && 'caches' in window) {
+      if ('caches' in window) {
         for (const n of (await caches.keys()).filter(k => k.startsWith(o.cachePrefix))) {
           const c = await caches.open(n), keys = await c.keys();
           const got = await Promise.all(keys.map(k => fetch(k.url, { cache: 'reload' }).catch(() => null)));
           await Promise.all(keys.map((k, i) => got[i] && got[i].ok ? c.put(k, got[i]) : null));
         }
       }
-      say('Reloading…');
-      location.reload();
-    } catch (e) {
-      say("Couldn't reach the site, so nothing changed. Try again when online.");
-      reload.disabled = check.disabled = false;
-    }
+      say('Reloading…'); location.reload();
+    } catch (e) { say("Couldn't reach the site, so nothing changed. Try again when online."); reload.disabled = check.disabled = false; }
   });
 }
-wireUpdateButtons({ check: $('updCheck'), reload: $('updReload'), msg: $('updMsg'), cachePrefix: 'sdv-coop-', build: APP_BUILD, buildRe: /APP_BUILD = ['"]([^'"]*)['"]/ });
-
+wireUpdateButtons({ check: document.getElementById('updCheck'), reload: document.getElementById('updReload'), msg: document.getElementById('updMsg'), cachePrefix: 'sdv-coop-', build: APP_BUILD, buildRe: /APP_BUILD = ['"]([^'"]*)['"]/ });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.addEventListener('message', e => {
-    if (!e.data || e.data.type !== 'update-ready' || !e.data.build || e.data.build === APP_BUILD) return;
-    if (document.querySelector('.update-bar')) return;
-    document.body.append(el('div', { class: 'update-bar' }, 'A newer version is ready.', el('button', { class: 'btn pri', onclick: () => location.reload() }, 'Reload')));
+    if (!e.data || e.data.type !== 'update-ready' || !e.data.build || e.data.build === APP_BUILD || document.querySelector('.update-bar')) return;
+    document.body.append(el('div', { class: 'update-bar' }, 'A newer version is ready.', el('button', { onclick: () => location.reload() }, 'Reload')));
   });
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
 
-setView(S.view || 'next');
-window.__sdv = { S: () => S, N, stateOf, BY };
+/* ---------------------------------------------------------------- start */
+layout(); renderHeader(); renderStrip();
+new ResizeObserver(() => { resize(); }).observe(cv);
+requestAnimationFrame(() => { resize(); fitNow(); });
+window.__sdv = { G: () => G, BY, status, L: () => L, V };
 })();
 </script>
 </body>

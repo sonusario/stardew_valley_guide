@@ -4,14 +4,18 @@
 
 An installable web app (PWA) for planning a Stardew Valley 1.6 farm with one to four players, from the first parsnip to 100% Perfection. Fan-made; not affiliated with ConcernedApe.
 
-## What it does
+## How it works
 
-- **Flowchart.** About 70 goals in six lanes (Town, Farm, Skills & mines, People, Collections, Ginger Island) across eight phases (first week through endgame). Arrows show what unlocks what. Each node is *ready*, *done*, *not yet* or *other route*; per-player goals show a dot for each player.
-- **State machine.** The strip under the header shows where the farm is in the story: New farm → Settling in → Choosing a route → Restoring (bundles **or** Joja) → Town restored → Island open → Perfection hunt → Perfection. Each arrow names the event that moves you on. The state is worked out from what you have ticked, and choosing a route switches the other route's nodes off.
-- **Next steps.** For the in-game date you enter: the season's bundle crops, festivals, decisions still open, and a short list of what each player could do next. Shared work is handed out by each player's roles (farming, mining, combat, fishing, foraging, socialising); per-player work goes to everyone who hasn't done it.
-- **Decisions.** Farm map, shared or separate money, bundles or Joja, and each player's marriage / Krobus / single choice, with pros, cons and a suggestion for the group. Professions are chosen per player on the Players tab.
-- **Grandpa & Perfection.** A 21-point Grandpa's evaluation calculator (candles at 4, 8 and 12 points) prefilled from the flowchart, and a Perfection calculator with the real category weights.
-- Undo, export/import of the plan as a file (to share with the rest of the farm), offline support, About panel with update check.
+It's one page: a flowchart drawn on a timeline (a flowchart and a Gantt chart in one).
+
+- **Lanes** are Town, Farm, Mines, People, Collections and Island. **Columns** are the seasons of years 1 and 2, then Year 3 on and Endgame. Each box spans the stretch of game time you would usually work on it, and the arrows show what has to come first.
+- **Tap a box** to see it in the strip below and act on it: *Mark done*, *Bought it* or *Short on gold*, one button per player for per-player goals, or the answer to a question (Bundles or Joja? Farm map? Marry, Krobus or single? How many candles?). Bold boxes are ready; hatched boxes are being saved up for; an orange notch means it is usually done by now.
+- **The plan reacts to changes in the game:**
+  - **Players 1–4:** shows or hides the cabin and wallet boxes, adds a progress dot per player on per-player boxes, and moves the lane leads (the dots beside each lane name).
+  - **Season ‹ ›:** moves the green "now" line. Boxes behind it get flagged, and in winter the Pantry warns that missing crops wait for spring.
+  - **Gold dropped:** after an unplanned purchase, every purchase that is due turns to *Saving*. The rest of the plan carries on, and you tap *Have the gold now* when you do.
+  - **Choosing a route** hides the other route's boxes. The badge at the bottom left shows where the story is: Settling in, Choosing a route, Restoring, Town restored, Island open, Perfection hunt, Perfection.
+- Drag to pan; pinch or Ctrl+scroll to zoom; *Now* jumps back to the current season. Undo is in the header. Progress is saved in the browser.
 
 Everything is in `index.html`; `sw.js` caches it for offline use.
 
